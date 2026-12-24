@@ -244,7 +244,7 @@ function create() {
 }
 
 const repoLink = (cls, ...text) => h(`a${cls}`, { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'Projenin GitHub sayfası, yeni sekmede açılır' }, icon('kod'), ...text);
-const footer = () => h('footer.alt', {}, h('span', {}, 'Şafak Pavyonu açık kaynaklıdır.'), repoLink('', 'GitHub\'da gör'));
+const footer = () => h('footer.alt', {}, h('a', { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'utkuglsvn, projenin kodu, yeni sekmede açılır' }, 'utkuglsvn', h('span', { 'aria-hidden': 'true' }, '→'), icon('kod'), 'kod'));
 
 /* ---------- yardım ---------- */
 const HELP_SEEN = `${KEY}-yardim`;
@@ -302,7 +302,7 @@ function build() {
     u.el.dataset.tab = id;
     for (const b of u.tabs.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
     if (id === 'right') u.scroll.scrollTop = 1e9;
-  } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)), h('button', { onclick: help, 'aria-haspopup': 'dialog' }, icon('soru'), h('span', {}, 'Yardım')), repoLink('.tab', h('span', {}, 'GitHub')));
+  } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)), h('button', { onclick: help, 'aria-haspopup': 'dialog' }, icon('soru'), h('span', {}, 'Yardım')));
   u.el = h(state.auto ? 'div.table.auto' : 'div.table', { 'data-tab': 'mid' }, u.top, u.left, h('section.mid', { 'aria-label': 'Sahne' }, u.stage, u.strip, u.voice, u.tale), h('section.right', { 'aria-label': 'Adisyon ve oyun günlüğü' }, u.slip, u.scroll, form), u.tabs, footer());
   u.open = new Set(['anlat']);
   root.replaceChildren(u.el);
