@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: altin-kulak
+    runtime: node
+    region: frankfurt
+    plan: free
+    # Masalar kalıcı olsun istersen üstteki satırı sil, şunları aç (ücretli):
+    # plan: 0.5c-512mb
+    # disk:
+    #   name: masalar
+    #   mountPath: /opt/render/project/src/data
+    #   sizeGB: 1
+    buildCommand: npm test
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
