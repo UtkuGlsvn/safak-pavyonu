@@ -1,0 +1,47 @@
+.claude/launch.json
+  s_535c016c2561f6::t_906f359f2597b3 1
+.dockerignore
+  s_535c016c2561f6::t_6e7d7d617d524f 1-4
+.gitignore
+  s_535c016c2561f6::t_29bcf57db42bad 1-3
+Dockerfile
+  s_535c016c2561f6::t_a71401fed75589 1-10
+README.md
+  s_535c016c2561f6::t_298ce60d38dd88 1-40
+package.json
+  s_535c016c2561f6::t_78c0a16191d0b0 1-8
+public/app.js
+  s_535c016c2561f6::t_89a7bcfe125b3b 1-404
+public/index.html
+  s_535c016c2561f6::t_98216357ec0d07 1-20
+public/maps.js
+  s_535c016c2561f6::t_ef2eccfd11e097 1-73
+public/style.css
+  s_535c016c2561f6::t_fb2723739d4d32 1-181
+public/types.js
+  s_535c016c2561f6::t_2211dfc2939d9b 1-64
+render.yaml
+  s_535c016c2561f6::t_4845484d2f701e 1-20
+server.js
+  s_535c016c2561f6::t_14a8a0334774b8 1-385
+story.js
+  s_535c016c2561f6::t_0ad8ab4024ba90 1-163
+test/oyun.test.js
+  s_535c016c2561f6::t_a1390b8f65a7a0 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b789cd50bacad523d26b7db7f314c04dfdbc4b26",
+  "prompts": {},
+  "sessions": {
+    "s_535c016c2561f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b79363b-c9ad-4eff-9c41-e9d65a12e0d7",
+        "model": "unknown"
+      },
+      "human_author": "UtkuGlsvn <24415314+UtkuGlsvn@users.noreply.github.com>"
+    }
+  }
+}
