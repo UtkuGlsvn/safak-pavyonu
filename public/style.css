@@ -314,3 +314,21 @@ dl.sum{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px}dl
 .nights{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:16px}.nights li{display:flex;gap:16px;align-items:center}.nights h3{font-size:23px}
 @media(max-width:820px){.nights{grid-template-columns:minmax(0,1fr);gap:16px}.tales{gap:7px}.tales button{padding:9px 10px}.tales span{font-size:14px}dl.sum{grid-template-columns:1fr 1fr}.d20{width:66px;height:74px;font-size:27px}}
 @media(max-width:560px){.tabs button{display:grid;justify-items:center;align-content:center;gap:2px;font-size:15px;min-height:60px}.tabs button:has(.badge){grid-template-columns:auto auto;column-gap:5px}.tabs button:has(.badge)>span:not(.icon){grid-area:2/1/3/3}.badge{grid-area:1/2;font-size:12px;padding:3px 6px}.top:has(.dawn) h1{white-space:normal;font-size:17px;line-height:1.1}.top:has(.dawn) small{white-space:normal;font-size:13px;line-height:1.2}.top:has(.dawn) small span{display:none}.dawn i{width:9px;height:9px}}
+
+/* ---- yardım ---- */
+.ghost.ask{margin-right:-8px}
+.help{border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:24px;width:min(600px,calc(100vw - 24px));max-height:min(760px,calc(100dvh - 24px));overflow:hidden}
+.help[open]{display:flex}.help::backdrop{background:#14051ad9}
+.help-in{display:flex;flex-direction:column;gap:12px;padding:20px 22px;min-height:0;width:100%}
+.help h2{font-size:26px;color:#b22f63}
+.help .now{background:#ffe6a6;border-radius:14px;padding:10px 14px}
+.help-tabs{display:flex;gap:8px}
+.help-tabs button{flex:1;min-height:44px;background:#fffaf0;border:3px solid #ecd2b9;border-radius:13px;font:700 17px var(--display)}
+.help-tabs button[aria-pressed=true]{border-color:var(--neon-d);background:#ffe3ea}
+.help-body{overflow:auto;min-height:0;display:grid;gap:14px;align-content:start}
+.help-body h3{font-size:18px;color:#b22f63;margin-bottom:3px}
+.help-body li{padding-left:16px;position:relative;margin-top:5px;text-wrap:pretty}
+.help-body li:before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--neon-d)}
+.help .btn{align-self:flex-start;flex:none;margin-bottom:4px}
+.help :focus-visible{outline-color:#12654f}
+@media(max-width:1080px){.ghost.ask{display:none}}

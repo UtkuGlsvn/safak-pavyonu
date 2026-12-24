@@ -367,7 +367,7 @@ export const forTests = { openSolo, act, view, rooms };
 /* ---------- HTTP ---------- */
 const FILES = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
-  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'],
+  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'],
   '/types.js': ['types.js', 'text/javascript'], '/avatars.js': ['avatars.js', 'text/javascript'],
 };
 const HEAD = {

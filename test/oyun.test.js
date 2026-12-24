@@ -199,6 +199,13 @@ test('Adisyon gecesi takılmaz, bütün sonlara ulaşılır, sarhoşken hesap gi
   for (const k of ['helal', 'odedi', 'simit', 'kacti', 'kovuldu', 'sizdi', 'onuc']) assert.ok(seen.has(k), `${k} sonuna ulaşılamadı`);
 });
 
+test('arayüzün kullandığı her dosya sunulur', async () => {
+  const app = await (await fetch(base + '/app.js')).text();
+  const files = [...app.matchAll(/from '\.(\/[\w-]+\.js)'/g)].map((m) => m[1]);
+  assert.ok(files.includes('/yardim.js'));
+  for (const f of files) assert.equal((await fetch(base + f)).status, 200, f);
+});
+
 test('sağlık kontrolü çalışır, masa açma sınırlanır', async () => {
   assert.equal((await fetch(base + '/healthz')).status, 200);
   let last;

@@ -24,6 +24,7 @@ Node.js 20 veya üstü yeterli, kurulacak paket yok.
 - `public/types.js`: özellikler ve karakterler (adları sabit)
 - `public/avatars.js`: çizilmiş portreler
 - `public/maps.js`: sahne haritaları
+- `public/yardim.js`: oyun içi yardım metinleri
 - `GM-METNI.md`: aynı geceyi bir yapay zekâ sohbetinde oynatmak için metin (site kullanmaz)
 - `server.js`: odalar, zarlar, yetkiler, canlı güncelleme
 - `public/app.js`, `public/style.css`: arayüz

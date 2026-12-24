@@ -1,6 +1,7 @@
 import { STATS, TYPES, MAX_BOTS } from './types.js';
 import { face, faceFor, shortName, WHO } from './avatars.js';
 import { MAPS, SPOTS } from './maps.js';
+import { HELP, nextStep } from './yardim.js';
 
 const root = document.getElementById('root');
 const NS = 'http://www.w3.org/2000/svg';
@@ -39,6 +40,7 @@ const ICONS = {
   fis: 'M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500L6 21zM9 8h6M9 12h6',
   kopya: 'M9 9h10v11H9zM5 15V4h10',
   tamam: 'M5 13l4 4L19 7',
+  soru: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.800v.1',
   cik: 'M14 4H6v16h8M11 12h9M17 8.500l3.500 3.500-3.500 3.500',
 };
 const icon = (name) => { const el = h('span.icon', { 'aria-hidden': 'true' }); el.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`; return el; };
@@ -92,6 +94,7 @@ function leave(msg, forget) {
   stream?.abort(); stream = null;
   sessionStorage.removeItem(KEY);
   if (forget && saved()?.token === session?.token) localStorage.removeItem(KEY);
+  document.querySelector('.help')?.close();
   session = state = ui = lastRoll = null;
   door();
   if (msg) toast(msg);
@@ -202,6 +205,32 @@ function create() {
   create.sync = () => { if (holder(type) && !busy) { type = Object.keys(TYPES).find((id) => !holder(id)); drawSheet(); } drawCards(); };
 }
 
+/* ---------- yardım ---------- */
+const HELP_SEEN = 'altin-kulak-yardim';
+function help() {
+  if (!state || document.querySelector('.help[open]')) return;
+  document.querySelector('.help')?.remove();
+  const keys = state.auto ? (isNight() ? ['adisyon', '0333'] : ['0333', 'adisyon']) : [state.you.gm ? 'gm' : 'oyuncu'];
+  const rich = (t) => t.split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x));
+  const body = h('div.help-body'), tabs = h('div.help-tabs', { role: 'group', 'aria-label': 'Hangi gece' });
+  const show = (key) => {
+    for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.key === key));
+    body.replaceChildren(...HELP[key][1].map(([title, items]) => h('section', {}, h('h3', {}, title), items.length > 1 ? h('ul', {}, items.map((x) => h('li', {}, rich(x)))) : h('p', {}, rich(items[0])))));
+    body.scrollTop = 0;
+  };
+  if (keys.length > 1) tabs.append(...keys.map((k) => h('button', { type: 'button', 'data-key': k, onclick: () => show(k) }, HELP[k][0])));
+  const d = h('dialog.help', { 'aria-labelledby': 'yardim-baslik', onclose: () => d.remove(), onclick: (e) => { if (e.target === d) d.close(); } },
+    h('div.help-in', {}, h('h2', { id: 'yardim-baslik' }, 'Nasıl oynanır?'),
+      h('div.now', {}, h('b', {}, 'Şimdi ne yapmalısın?'), h('p', {}, nextStep(state))),
+      keys.length > 1 && tabs, body,
+      h('button.btn', { type: 'button', autofocus: true, onclick: () => d.close() }, 'Anladım')));
+  show(keys[0]);
+  document.body.append(d);
+  d.showModal();
+  try { localStorage.setItem(HELP_SEEN, '1'); } catch { /* depolama kapalıysa her seferinde açılır */ }
+}
+const helpSeen = () => { try { return !!localStorage.getItem(HELP_SEEN); } catch { return false; } };
+
 /* ---------- masa ---------- */
 // "Adisyon" hikâyesi kendi göstergelerini kullanır: cüzdan, ayıklık, itibar, efkar.
 const isNight = () => state.auto?.story === 'adisyon';
@@ -230,9 +259,9 @@ function build() {
     gm && h('label.check', {}, u.secret, 'Bu zarları yalnızca ben göreyim'));
   u.tabs = h('nav.tabs', { 'aria-label': 'Bölümler' }, [['mid', 'Sahne', 'sahne'], ['left', gm ? 'GM defteri' : 'Kartım', gm ? 'defter' : 'kart'], ['right', 'Adisyon', 'fis']].map(([id, name, ic]) => h('button', { 'aria-pressed': String(id === 'mid'), onclick: (e) => {
     u.el.dataset.tab = id;
-    for (const b of u.tabs.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+    for (const b of u.tabs.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
     if (id === 'right') u.scroll.scrollTop = 1e9;
-  } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)));
+  } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)), h('button', { onclick: help, 'aria-haspopup': 'dialog' }, icon('soru'), h('span', {}, 'Yardım')));
   u.el = h(state.auto ? 'div.table.auto' : 'div.table', { 'data-tab': 'mid' }, u.top, u.left, h('section.mid', { 'aria-label': 'Sahne' }, u.stage, u.strip, u.tale), h('section.right', { 'aria-label': 'Adisyon ve oyun günlüğü' }, u.slip, u.scroll, form), u.tabs);
   u.open = new Set(['anlat']);
   root.replaceChildren(u.el);
@@ -242,11 +271,13 @@ function build() {
 function render() {
   const me = state.players.find((p) => p.id === state.you.id);
   if (!state.you.gm && !me.char) { if (ui !== 'create') { ui = 'create'; create(); } else create.sync(); return; }
-  if (!ui || ui === 'create') ui = build();
+  const fresh = !ui || ui === 'create';
+  if (fresh) ui = build();
   drawTop(); drawMap(); drawStrip(); drawSlip(); drawLog();
   if (state.you.gm) drawBook(); else drawCard(me);
   if (ui.tale) drawTale(me);
   drawThrow();
+  if (fresh && !helpSeen()) help(); // ilk oturuşta bir kez kendiliğinden açılır
 }
 
 async function invite(e) {
@@ -265,6 +296,7 @@ function drawTop() {
       : h('div.dawn', { role: 'img', 'aria-label': `Şafak sayacı ${n} / ${max}. Dolunca gece başa sarar.`, title: 'Dolunca gece başa sarar' }, h('b', {}, 'Şafak ', h('em', {}, `${n}/${max}`)), h('span', {}, Array.from({ length: max }, (_, i) => h(i < n ? 'i.on' : 'i')))),
     h('button.invite', { 'data-k': 'invite', onclick: invite, title: 'Davet bağlantısını kopyala', 'aria-label': `Davet et, masa kodu ${state.code}` },
       h('span.a', {}, h('small', {}, 'Davet et'), h('b', {}, state.code), icon('kopya')), h('span.z', {}, icon('tamam'), 'Kopyalandı!')),
+    h('button.ghost.ask', { 'data-k': 'help', title: 'Nasıl oynanır?', 'aria-label': 'Nasıl oynanır?', 'aria-haspopup': 'dialog', onclick: help }, icon('soru')),
     h('button.ghost', { 'data-k': 'leave', title: 'Masadan çık', 'aria-label': 'Masadan çık', onclick: () => leave('Masan duruyor. Kapıdan geri dönebilirsin.') }, icon('cik')),
   ]);
 }
