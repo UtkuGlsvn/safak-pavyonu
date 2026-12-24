@@ -1,0 +1,68 @@
+public/muzik.js
+  s_535c016c2561f6::t_de7c54753d0a91 1-147
+README.md
+  s_535c016c2561f6::t_91fc69643f94cc 1
+  s_535c016c2561f6::t_ae7e879f18e5bf 27
+  s_535c016c2561f6::t_de7c54753d0a91 28
+public/app.js
+  s_535c016c2561f6::t_908ca0087b2008 171,173
+  s_535c016c2561f6::t_91fc69643f94cc 85-89,172,240,325
+  s_535c016c2561f6::t_ae7e879f18e5bf 5,46,60-61,160,165,537,557
+  s_535c016c2561f6::t_de7c54753d0a91 6,47,51-59,117,178,307,331
+  s_535c016c2561f6::t_261965b1b91f77 198-208,213,230-234
+  s_535c016c2561f6::t_1d270188be29e7 223,226
+server.js
+  s_535c016c2561f6::t_91fc69643f94cc 467
+  s_535c016c2561f6::t_ae7e879f18e5bf 368
+  s_535c016c2561f6::t_1d270188be29e7 193
+GM-METNI.md
+  s_535c016c2561f6::t_91fc69643f94cc 8
+gece.js
+  s_535c016c2561f6::t_91fc69643f94cc 29
+public/index.html
+  s_535c016c2561f6::t_91fc69643f94cc 6,8,11,17
+.claude/launch.json
+  s_535c016c2561f6::t_91fc69643f94cc 1
+render.yaml
+  s_535c016c2561f6::t_91fc69643f94cc 3
+public/style.css
+  s_535c016c2561f6::t_1d270188be29e7 96
+  s_535c016c2561f6::t_2e9e679420fd44 342
+  s_535c016c2561f6::t_261965b1b91f77 345-346
+  s_535c016c2561f6::t_de7c54753d0a91 335-341
+  s_535c016c2561f6::t_ae7e879f18e5bf 343-344
+  s_535c016c2561f6::t_91fc69643f94cc 5,51
+adisyon.js
+  s_535c016c2561f6::t_91fc69643f94cc 119
+package.json
+  s_535c016c2561f6::t_91fc69643f94cc 2
+story.js
+  s_535c016c2561f6::t_91fc69643f94cc 2,115
+public/isimler.js
+  s_535c016c2561f6::t_ae7e879f18e5bf 1-3,6-10
+  s_535c016c2561f6::t_4765927af9fb44 4
+  s_535c016c2561f6::t_b648af62fc0425 5
+macera.js
+  s_535c016c2561f6::t_91fc69643f94cc 103
+test/oyun.test.js
+  s_535c016c2561f6::t_ae7e879f18e5bf 7,210-217
+  s_535c016c2561f6::t_91fc69643f94cc 13
+  s_535c016c2561f6::t_1d270188be29e7 32,139,176,218-225
+  s_535c016c2561f6::t_55b04e124493fb 226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "40ab6b932f131acb72c2422f7bf968b618b34dc7",
+  "prompts": {},
+  "sessions": {
+    "s_535c016c2561f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b79363b-c9ad-4eff-9c41-e9d65a12e0d7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "UtkuGlsvn <24415314+UtkuGlsvn@users.noreply.github.com>"
+    }
+  }
+}
