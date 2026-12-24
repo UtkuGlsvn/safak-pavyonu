@@ -5,7 +5,7 @@ import path from 'node:path';
 
 process.env.PORT = '0';
 process.env.DATA_FILE = path.join(os.tmpdir(), `altin-kulak-${process.pid}.json`);
-const { server } = await import('../server.js');
+const { server, forTests } = await import('../server.js');
 if (!server.listening) await new Promise((r) => server.once('listening', r));
 const base = `http://localhost:${server.address().port}`;
 test.after(() => { server.closeAllConnections(); server.close(); setTimeout(() => process.exit(), 50).unref(); });
@@ -23,7 +23,7 @@ async function state(token) {
   ac.abort();
   return JSON.parse(s.split('\n\n')[0].slice(6));
 }
-const hero = { move: 'character', type: 'memur', name: 'Nermin', memories: ['a', 'b', 'c'] };
+const hero = { move: 'character', type: 'memur', memories: ['a', 'b', 'c'] };
 async function table() {
   const gm = await post('/api/rooms', { name: 'GM' });
   const pl = await post('/api/join', { name: 'Oyuncu', code: gm.code.toLowerCase() });
@@ -89,6 +89,52 @@ test('yere serilen kalkınca hesaba 3 yazılır', async () => {
   await post('/api/action', { move: 'getup' }, t.pl);
   const me = (await state(t.pl)).players[0];
   assert.deepEqual([me.can, me.hesap], [3, 3]);
+});
+
+test('aynı karakter iki kişiye verilmez, bottan devralınır', async () => {
+  const t = await table();
+  const code = (await state(t.gm)).code;
+  const two = await post('/api/join', { name: 'İkinci', code });
+  assert.equal((await post('/api/action', hero, two.token)).status, 400);
+  assert.equal((await post('/api/action', { move: 'addbot', type: 'zumrut' }, t.gm)).status, 200);
+  assert.ok(!(await state(t.gm)).cast.some((c) => c.name === 'Zümrüt'));
+  assert.equal((await post('/api/action', { ...hero, type: 'zumrut' }, two.token)).status, 200);
+  const all = (await state(t.pl)).players.filter((p) => p.char.type === 'zumrut');
+  assert.equal(all.length, 1);
+  assert.ok(!all[0].bot);
+});
+
+test('otomatik GM yüzlerce geceyi takılmadan bitirir', () => {
+  const ends = {}, gms = new Set();
+  for (let g = 0; g < 1500; g++) {
+    const { room, me } = forTests.openSolo('Tek');
+    const go = (a) => forTests.act(room, me, false, a);
+    go({ move: 'character', type: 'falci', memories: ['a', 'b', 'c'] });
+    go({ move: 'bots', types: [[], ['zumrut'], ['sibel', 'nergis', 'gulseren']][g % 3] });
+    go({ move: 'start' });
+    let steps = 0;
+    while (room.auto.phase === 'play') {
+      assert.ok(++steps < 400, 'oyun takıldı');
+      const v = forTests.view(room, me.id).auto;
+      assert.ok(!/"(good|bad|end|need)":/.test(JSON.stringify(v)), 'sonuç metni sızdı');
+      if (v.result) { go({ move: 'next', n: v.n }); continue; }
+      if (me.owed) { go({ move: 'forget', index: me.memories.findIndex((m) => !m.lost) }); continue; }
+      if (me.can === 0) { go({ move: 'getup' }); continue; }
+      const open = v.beat.opts.filter((o) => !o.used && !o.missing?.length);
+      const bot = room.players.find((p) => p.bot && p.id !== v.tired);
+      const by = bot && steps % 2 ? bot.id : me.id;
+      if (v.beat.own && steps % 7 === 0) go({ move: 'choose', n: v.n, i: -1, text: 'fikrim', stat: 'kafa', by });
+      else go({ move: 'choose', n: v.n, i: open[steps % open.length].i, by, credit: steps % 5 === 0 });
+    }
+    ends[room.auto.end] = (ends[room.auto.end] ?? 0) + 1;
+    gms.add(room.auto.gm);
+    go({ move: 'again' });
+    assert.equal(room.auto.phase, 'lobby');
+    forTests.rooms.delete(room.code);
+  }
+  console.log(ends);
+  assert.equal(gms.size, 4);
+  for (const k of ['sabah', 'ifsa', 'kapi', 'patron', 'basa']) assert.ok(ends[k], `${k} sonuna hiç ulaşılmadı`);
 });
 
 test('sağlık kontrolü çalışır, masa açma sınırlanır', async () => {

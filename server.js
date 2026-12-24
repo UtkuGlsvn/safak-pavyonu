@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes, randomInt } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { STATS, TYPES } from './public/types.js';
+import { STATS, TYPES, MAX_BOTS } from './public/types.js';
 import { INTRO, SECRET, SCENES, EVENTS, BAD_MOVES } from './story.js';
+import { makeAuto } from './oto.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 3333);
@@ -27,6 +28,9 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const d = (sides) => randomInt(1, sides + 1);
 const own = (o, k) => (typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : undefined);
 
+// Jetonu olan gerçek kişiler: botlar ve otomatik GM hariç.
+const members = (room) => [room.gm, ...room.players].filter((m) => m.token);
+
 /* ---------- kayıt ---------- */
 function load() {
   let raw;
@@ -34,7 +38,7 @@ function load() {
   for (const room of JSON.parse(raw)) {
     if (expired(room)) continue;
     rooms.set(room.code, room);
-    for (const m of [room.gm, ...room.players]) sessions.set(m.token, { code: room.code, id: m.id });
+    for (const m of members(room)) sessions.set(m.token, { code: room.code, id: m.id });
   }
 }
 let timer;
@@ -47,7 +51,7 @@ function flush() {
 const save = () => { timer ??= setTimeout(flush, 800); };
 
 function dropRoom(room) {
-  for (const m of [room.gm, ...room.players]) sessions.delete(m.token);
+  for (const m of members(room)) sessions.delete(m.token);
   for (const s of streams.get(room.code) ?? []) s.res.end();
   streams.delete(room.code);
   rooms.delete(room.code);
@@ -79,12 +83,44 @@ function log(room, entry) {
   if (room.log.length > MAX_LOG) room.log.splice(0, room.log.length - MAX_LOG);
 }
 function placePlayer(room, p, i) {
-  room.pos[p.id] = { x: 400 + (i % 4) * 66, y: 410 + Math.floor(i / 4) * 66 };
+  room.pos[p.id] = { x: 350 + (i % 4) * 104, y: 440 + Math.floor(i / 4) * 92 };
+}
+const holder = (room, type) => type && room.players.find((p) => p.char?.type === type);
+function seat(room, p, type, memories) {
+  Object.assign(p, { char: { type, name: TYPES[type].name }, can: MAX_CAN, hesap: 0, owed: 0, skillUsed: false, memories: memories.map((text) => ({ text, lost: false })) });
+  placePlayer(room, p, room.players.indexOf(p));
+  // Masaya oturan kişi artık sahnede yan karakter olarak durmaz.
+  for (const k of Object.keys(room.casts)) room.casts[k] = room.casts[k].filter((c) => c.type !== type);
+  log(room, { kind: 'join', text: `${p.char.name} masaya oturdu.`, sub: TYPES[type].job });
+}
+function addBot(room, type) {
+  const b = { id: uid(), name: 'Yoldaş', bot: true };
+  room.players.push(b);
+  seat(room, b, type, TYPES[type].memories);
+  return b;
+}
+function rollFor(room, p, statKey, credit, bonus = 0) {
+  const mod = TYPES[p.char.type].stats[statKey] + bonus;
+  const dice = credit ? [d(6), d(6), d(6)] : [d(6), d(6)];
+  const drop = dice.length === 3 ? dice.indexOf(Math.min(...dice)) : -1;
+  const kept = dice.filter((_, i) => i !== drop);
+  const raw = kept[0] + kept[1], total = raw + mod;
+  const tier = raw === 12 ? 'legend' : raw === 2 ? 'shame' : total >= 10 ? 'full' : total >= 7 ? 'cost' : 'fail';
+  log(room, { kind: 'roll', who: p.char.name, type: p.char.type, stat: STATS[statKey].name, dice, drop, mod, total, tier, text: pick(FLAVOR[tier]) });
+  if (credit) addHesap(room, p, 1);
+  return { tier, total };
+}
+// Botlar borcunu ve düşmelerini kendileri halleder.
+function settle(room) {
+  for (const b of room.players.filter((p) => p.bot)) {
+    if (b.can === 0) playerMoves.getup(room, b);
+    while (b.owed > 0) playerMoves.forget(room, b, { index: pick(b.memories.map((m, i) => (m.lost ? -1 : i)).filter((i) => i >= 0)) });
+  }
 }
 function enterScene(room, id) {
   room.scene = id;
   const scene = sceneOf(room);
-  room.casts[id] ??= scene.cast.map((c) => ({ id: uid(), name: c.name, x: c.x, y: c.y, can: c.can, foe: !!c.foe, hidden: true }));
+  room.casts[id] ??= scene.cast.filter((c) => !holder(room, c.type)).map((c) => ({ id: uid(), name: c.name, type: c.type, x: c.x, y: c.y, can: c.can, foe: !!c.foe, hidden: true }));
   room.players.forEach((p, i) => { placePlayer(room, p, i); p.skillUsed = false; });
   log(room, { kind: 'scene', text: scene.title, sub: scene.place });
 }
@@ -112,9 +148,10 @@ function view(room, id) {
   const scene = sceneOf(room);
   return {
     code: room.code, you: { id, gm }, clock: room.clock, maxClock: MAX_CLOCK, intro: INTRO,
-    gmName: room.gm.name, gmOnline: online.has(room.gm.id),
+    gmName: room.gm.name, gmOnline: !!room.auto || online.has(room.gm.id),
+    auto: room.auto && auto.view(room),
     scene: { id: scene.id, title: scene.title, place: scene.place },
-    players: room.players.map(({ token, ...p }) => ({ ...p, online: online.has(p.id) })),
+    players: room.players.map(({ token, ...p }) => ({ ...p, online: !!p.bot || online.has(p.id) })),
     pos: room.pos,
     cast: room.casts[room.scene].filter((c) => gm || !c.hidden).map((c) => (gm ? c : { ...c, can: undefined })),
     clues: room.clues,
@@ -145,30 +182,21 @@ const castOf = (room, id) => { const c = room.casts[room.scene].find((x) => x.id
 const playerMoves = {
   character(room, me, a) {
     need(!me.char, 'Karakterin zaten hazır.');
-    const type = own(TYPES, a.type);
-    need(type, 'Bir karakter seç.');
-    const name = clean(a.name, 32);
+    need(own(TYPES, a.type), 'Bir karakter seç.');
     const mem = (Array.isArray(a.memories) ? a.memories : []).slice(0, 3).map((m) => clean(m, 90)).filter(Boolean);
-    need(name, 'Karakterine bir ad ver.');
     need(mem.length === 3, 'Üç anı yazman gerekiyor.');
-    Object.assign(me, { char: { type: a.type, name }, can: MAX_CAN, hesap: 0, owed: 0, skillUsed: false, memories: mem.map((text) => ({ text, lost: false })) });
-    placePlayer(room, me, room.players.indexOf(me));
-    log(room, { kind: 'join', text: `${name} masaya oturdu.`, sub: type.name });
+    const other = holder(room, a.type);
+    need(!other || other.bot, 'Bu karakteri az önce biri aldı. Başka birini seç.');
+    if (other) { room.players.splice(room.players.indexOf(other), 1); delete room.pos[other.id]; }
+    seat(room, me, a.type, mem);
   },
   roll(room, me, a) {
     need(me.char, 'Önce karakterini seç.');
-    const stat = own(STATS, a.stat);
-    need(stat, 'Geçersiz zar.');
+    need(!room.auto, 'Zarı GM\'in sorusuna cevap vererek at.');
+    need(own(STATS, a.stat), 'Geçersiz zar.');
     need(me.can > 0, 'Yerdesin. Önce kalkman gerek.');
     need(!me.owed, 'Önce bir anını bırakman gerek.');
-    const mod = TYPES[me.char.type].stats[a.stat];
-    const dice = a.credit ? [d(6), d(6), d(6)] : [d(6), d(6)];
-    const drop = dice.length === 3 ? dice.indexOf(Math.min(...dice)) : -1;
-    const kept = dice.filter((_, i) => i !== drop);
-    const total = kept[0] + kept[1] + mod;
-    const tier = kept[0] + kept[1] === 12 ? 'legend' : kept[0] + kept[1] === 2 ? 'shame' : total >= 10 ? 'full' : total >= 7 ? 'cost' : 'fail';
-    log(room, { kind: 'roll', who: me.char.name, type: me.char.type, stat: stat.name, dice, drop, mod, total, tier, text: pick(FLAVOR[tier]) });
-    if (a.credit) addHesap(room, me, 1);
+    rollFor(room, me, a.stat, !!a.credit);
   },
   skill(room, me) {
     need(me.char, 'Önce karakterini seç.');
@@ -176,6 +204,11 @@ const playerMoves = {
     me.skillUsed = true;
     const s = TYPES[me.char.type].skill;
     log(room, { kind: 'skill', who: me.char.name, type: me.char.type, title: s.name, text: s.text });
+    // GM'siz oyunda yeteneğin somut bir karşılığı olur.
+    if (room.auto) {
+      if (me.hesap > 0) { me.hesap--; log(room, { kind: 'recall', who: me.char.name, note: 'bir nefes aldı. Hesabından bir çizgi silindi.' }); }
+      else if (me.can > 0 && me.can < MAX_CAN) { me.can++; log(room, { kind: 'recall', who: me.char.name, note: 'toparlandı. 1 Can kazandı.' }); }
+    }
   },
   forget(room, me, a) {
     need(me.owed > 0, 'Şu an bir borcun yok.');
@@ -194,6 +227,17 @@ const playerMoves = {
 };
 
 const gmMoves = {
+  addbot(room, _, a) {
+    need(own(TYPES, a.type) && !holder(room, a.type), 'Bu karakter masada.');
+    need(room.players.filter((p) => p.bot).length < MAX_BOTS, `En fazla ${MAX_BOTS} yoldaş olabilir.`);
+    auto.say(room, addBot(room, a.type), auto.lines[a.type].hi, 700);
+  },
+  botroll(room, _, a) {
+    const b = target(room, a.id);
+    need(b.bot && own(STATS, a.stat), 'Bu yalnızca yoldaşlar için.');
+    rollFor(room, b, a.stat, false);
+    settle(room);
+  },
   scene(room, _, a) { need(SCENES.some((s) => s.id === a.id), 'Sahne bulunamadı.'); enterScene(room, a.id); },
   read(room) { log(room, { kind: 'story', text: sceneOf(room).read }); },
   clue(room, _, a) {
@@ -225,6 +269,7 @@ const gmMoves = {
     if (a.field === 'can') changeCan(room, p, n);
     else if (a.field === 'hesap') addHesap(room, p, n);
     else throw new Bad('Geçersiz alan.');
+    settle(room);
   },
   recall(room, _, a) {
     const p = target(room, a.id), m = p.memories[a.index];
@@ -260,6 +305,7 @@ const commonMoves = {
       const as = clean(a.as, 32);
       log(room, as ? { kind: 'say', who: as, npc: true, text } : { kind: 'story', text });
     } else log(room, { kind: 'say', who: me.char?.name ?? me.name, type: me.char?.type, text });
+    if (!gm) auto.reply(room, me, text);
   },
   dice(room, me, a, gm) {
     const sides = [4, 6, 8, 10, 12, 20, 100].includes(a.sides) ? a.sides : 20;
@@ -280,11 +326,40 @@ const commonMoves = {
   },
 };
 
+const auto = makeAuto({
+  log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, broadcast, maxClock: MAX_CLOCK,
+  pick: (a) => (a.length ? pick(a) : undefined), chance: (p) => Math.random() < p, isOpen: (room) => rooms.get(room.code) === room,
+});
+function newRoom(gm) {
+  need(rooms.size < MAX_ROOMS, 'Pavyon dolu, biraz sonra dene.', 503);
+  const room = { code: newCode(), gm, players: [], scene: '', casts: {}, pos: {}, clues: [], clock: 0, log: [], seq: 0, touched: Date.now() };
+  rooms.set(room.code, room);
+  return room;
+}
+function sit(room, name) {
+  const p = member(name);
+  room.players.push(p);
+  sessions.set(p.token, { code: room.code, id: p.id });
+  return p;
+}
+function act(room, me, gm, a) {
+  const move = own(commonMoves, a.move) ?? own(gm ? gmMoves : playerMoves, a.move) ?? (room.auto && !gm ? own(auto.moves, a.move) : undefined);
+  need(move, 'Bu hamleyi yapamazsın.', 403);
+  move(room, me, a, gm);
+}
+function openSolo(name) {
+  const room = newRoom({ id: uid(), name: '' });
+  auto.lobby(room);
+  enterScene(room, SCENES[0].id);
+  return { room, me: sit(room, name) };
+}
+export const forTests = { openSolo, act, view, rooms };
+
 /* ---------- HTTP ---------- */
 const FILES = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'],
-  '/types.js': ['types.js', 'text/javascript'],
+  '/types.js': ['types.js', 'text/javascript'], '/avatars.js': ['avatars.js', 'text/javascript'],
 };
 const HEAD = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
@@ -335,17 +410,22 @@ async function handle(req, res) {
   }
   if (req.method !== 'POST') throw new Bad('Bulunamadı.', 404);
 
-  if (url.pathname === '/api/rooms') {
+  if (url.pathname === '/api/rooms' || url.pathname === '/api/solo') {
     limit(`oda ${ip(req)}`, 10, 3600e3, 'Bir saatte çok fazla masa açtın. Biraz sonra dene.');
     const name = clean((await body(req)).name, 24);
     need(name, 'Adını yaz.');
-    need(rooms.size < MAX_ROOMS, 'Pavyon dolu, biraz sonra dene.', 503);
-    const room = { code: newCode(), gm: member(name), players: [], scene: '', casts: {}, pos: {}, clues: [], clock: 0, log: [], seq: 0, touched: Date.now() };
-    rooms.set(room.code, room);
-    sessions.set(room.gm.token, { code: room.code, id: room.gm.id });
-    enterScene(room, SCENES[0].id);
+    let room, token;
+    if (url.pathname === '/api/solo') {
+      const solo = openSolo(name);
+      room = solo.room; token = solo.me.token;
+    } else {
+      room = newRoom(member(name));
+      token = room.gm.token;
+      sessions.set(token, { code: room.code, id: room.gm.id });
+      enterScene(room, SCENES[0].id);
+    }
     save();
-    return json(res, 201, { code: room.code, token: room.gm.token });
+    return json(res, 201, { code: room.code, token });
   }
   if (url.pathname === '/api/join') {
     limit(`giriş ${ip(req)}`, 30, 600e3, 'Çok fazla deneme yaptın. On dakika sonra tekrar dene.');
@@ -353,10 +433,8 @@ async function handle(req, res) {
     const name = clean(a.name, 24), room = rooms.get(clean(a.code, 8).toUpperCase());
     need(name, 'Adını yaz.');
     need(room, 'Bu kodla açık bir masa yok. Kodu GM\'den tekrar iste.', 404);
-    need(room.players.length < MAX_PLAYERS, 'Bu masada boş sandalye kalmadı.', 409);
-    const p = member(name);
-    room.players.push(p);
-    sessions.set(p.token, { code: room.code, id: p.id });
+    need(room.players.filter((p) => !p.bot).length < MAX_PLAYERS, 'Bu masada boş sandalye kalmadı.', 409);
+    const p = sit(room, name);
     broadcast(room);
     return json(res, 201, { code: room.code, token: p.token });
   }
@@ -364,9 +442,7 @@ async function handle(req, res) {
     const { token, room, me, gm } = auth(req);
     limit(token, 40, 5000, 'Biraz yavaş, orkestra yetişemiyor.');
     const a = await body(req);
-    const move = own(commonMoves, a.move) ?? own(gm ? gmMoves : playerMoves, a.move);
-    need(move, 'Bu hamleyi yapamazsın.', 403);
-    move(room, me, a, gm);
+    act(room, me, gm, a);
     broadcast(room);
     return json(res, 200, { ok: true });
   }

@@ -1,6 +1,6 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY package.json server.js story.js ./
+COPY package.json server.js oto.js story.js macera.js ./
 COPY public ./public
 RUN mkdir data && chown node:node data
 USER node

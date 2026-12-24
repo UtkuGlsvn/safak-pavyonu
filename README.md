@@ -1,6 +1,6 @@
 # Altın Kulak
 
-Ulus'ta, saatin hep 03:33 olduğu bir pavyonda geçen, oda koduyla oynanan online masaüstü RYO. Bir GM ve en fazla 8 oyuncu.
+Ulus'ta, saatin hep 03:33 olduğu bir pavyonda geçen, online masaüstü RYO. Tek başına (rastgele otomatik GM ve en fazla 3 yoldaş botla) ya da oda koduyla en fazla 8 kişi oynanır. GM'i bir insan da yönetebilir.
 
 ## Çalıştır
 
@@ -12,7 +12,10 @@ Node.js 20 veya üstü yeterli, kurulacak paket yok.
 ## Dosyalar
 
 - `story.js`: sahneler, sırlar, ipuçları, olaylar (yalnızca GM'e gönderilir)
-- `public/types.js`: özellikler ve karakter tipleri
+- `macera.js`: otomatik GM'in olayları, sonlar, GM huyları ve yoldaş replikleri
+- `oto.js`: otomatik GM'in akışı ve botlar (yapay zekâ kullanmaz, hazır metinlerden rastgele seçer)
+- `public/types.js`: özellikler ve karakterler (adları sabit)
+- `public/avatars.js`: çizilmiş portreler
 - `public/maps.js`: sahne haritaları
 - `server.js`: odalar, zarlar, yetkiler, canlı güncelleme
 - `public/app.js`, `public/style.css`: arayüz

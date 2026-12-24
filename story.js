@@ -30,6 +30,9 @@ export const SCENES = [
       { name: 'Garson Şükrü', x: 610, y: 340, can: 3, voice: 'Aşırı kibar. Her cümlesini "efendim" ile bitirir, neden olduğunu bilmez.' },
       { name: 'Fedai Tuncay', x: 850, y: 300, can: 4, foe: true, voice: 'İki kelimelik cümleler. Gizlice şiir yazıyor.' },
       { name: 'Fedai Diğer Tuncay', x: 850, y: 420, can: 4, foe: true, voice: 'Tuncay\'ın söylediğini bir saniye geç tekrarlar.' },
+      { name: 'Zümrüt', type: 'zumrut', x: 400, y: 200, can: 4, voice: 'Alçak sesle, "canım" diyerek konuşur. Herkesin sırrını bilir, kendi adını kimse sormaz.' },
+      { name: 'Gülseren Abla', type: 'gulseren', x: 190, y: 330, can: 4, voice: 'Her şeyi kâr zarar diliyle anlatır. Patron\'dan korkmayan tek kişi.' },
+      { name: 'Sibel', type: 'sibel', x: 620, y: 95, can: 4, voice: 'Kahkahayla başlar, kaçış planıyla bitirir.' },
     ],
   },
   {
@@ -73,6 +76,7 @@ export const SCENES = [
     ],
     cast: [
       { name: 'Berber İhsan', x: 500, y: 520, can: 2, voice: 'Dudakları kapalı, mırıltı ve el hareketi. Çözülünce hiç susmaz.' },
+      { name: 'Nergis', type: 'nergis', x: 330, y: 445, can: 3, voice: 'Heyecanlı ve şefkatli. Paltolara isim takmış, onlarla konuşur.' },
       { name: 'Aç Palto', x: 720, y: 240, can: 5, foe: true, voice: 'Fermuar sesiyle konuşur. Yalnızca "Üşümüşsün" der.' },
     ],
   },
