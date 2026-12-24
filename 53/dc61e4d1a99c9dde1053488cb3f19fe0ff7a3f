@@ -1,0 +1,52 @@
+adisyon.js
+  s_535c016c2561f6::t_1e3735b3b91260 1-117
+oto.js
+  s_535c016c2561f6::t_f590499e7e2916 5,7,16,41-43,100-116,120-123,134,189,210,212
+GM-METNI.md
+  s_535c016c2561f6::t_7acde6527826fd 1-53
+server.js
+  s_535c016c2561f6::t_f590499e7e2916 120,122,126,154,209-212,334
+Dockerfile
+  s_535c016c2561f6::t_f590499e7e2916 3
+test/oyun.test.js
+  s_535c016c2561f6::t_f590499e7e2916 5,115,142-174
+  s_535c016c2561f6::t_69f977e6ee868a 11
+  s_535c016c2561f6::t_27e0fe38c0eba7 175-176
+public/app.js
+  s_535c016c2561f6::t_6cde5f206decb5 249,456
+  s_535c016c2561f6::t_f7d73f5cfded9b 350
+  s_535c016c2561f6::t_daacb89b067111 150-152,155-157,195-196,206,219,224,245-246,303,307,344-345,349,357-360,377,414-415,417,423,425,432-433,443-445,455,457,472
+  s_535c016c2561f6::t_7b3c8f2cf04cb8 441,453
+public/style.css
+  s_535c016c2561f6::t_daacb89b067111 262-263,265-283
+  s_535c016c2561f6::t_6cde5f206decb5 264,284
+gece.js
+  s_535c016c2561f6::t_f7d73f5cfded9b 55-58,60,174
+  s_535c016c2561f6::t_dec61f196e470a 170-171
+  s_535c016c2561f6::t_d213e0e714b5ca 28,72-73,162
+  s_535c016c2561f6::t_1e3735b3b91260 1-7,9-27,29-54,59,61-71,74-101,103-105,109-153,155-161,163-164,166-169,172-173,175-181
+  s_535c016c2561f6::t_7b3c8f2cf04cb8 154
+  s_535c016c2561f6::t_daacb89b067111 8
+  s_535c016c2561f6::t_69f977e6ee868a 102,165
+  s_535c016c2561f6::t_6cde5f206decb5 106-108
+public/avatars.js
+  s_535c016c2561f6::t_daacb89b067111 96-99,106
+README.md
+  s_535c016c2561f6::t_4ca33ff778fe84 5-9,21-22,27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53dc61e4d1a99c9dde1053488cb3f19fe0ff7a3f",
+  "prompts": {},
+  "sessions": {
+    "s_535c016c2561f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b79363b-c9ad-4eff-9c41-e9d65a12e0d7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "UtkuGlsvn <24415314+UtkuGlsvn@users.noreply.github.com>"
+    }
+  }
+}
