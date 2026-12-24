@@ -1,5 +1,5 @@
 // GM'e özel macera. Tarayıcıya yalnızca GM oturumunda gönderilir.
-export const INTRO = 'Ulus\'ta, Çankırı Caddesi\'nin haritalarda görünmeyen bir girintisinde Altın Kulak Pavyonu var. Girmesi bedava. Duvardaki saat 03:33\'ü gösteriyor ve sizden önce gelenler de aynı saati görmüş.';
+export const INTRO = 'Ulus\'ta, Çankırı Caddesi\'nin haritalarda görünmeyen bir girintisinde Şafak Pavyonu var. Adı Şafak, ama içeride sabahı gören olmamış. Girmesi bedava. Duvardaki saat 03:33\'ü gösteriyor ve sizden önce gelenler de aynı saati görmüş.';
 
 export const SECRET = [
   'Patron Nazmiye Hanım, efsanedeki Midas\'ın ta kendisi. Tarihçiler onu hep "kral" diye yazdı, o da düzeltmeye üşendi. Gordion\'dan Ulus\'a 2.700 yılda ancak taşınabildi. Fötrünü asla çıkarmaz, çünkü altında eşek kulakları var.',
@@ -112,7 +112,7 @@ export const SCENES = [
     ],
     tests: [
       ['Yürek', 'Dolmuşu sür', 'Kuğulu\'nun taş kuğuları yol verir. Bedelli olursa kuğulardan biri biner.'],
-      ['Bilek', 'Neon Eşek\'i savuştur', 'Bir harfi düşer: artık ALTIN KULA. Üç harf düşerse söner.'],
+      ['Bilek', 'Neon Eşek\'i savuştur', 'Bir harfi düşer: artık ŞAFA PAVYONU. Üç harf düşerse söner.'],
       ['Racon', 'Hayalet yolcuyu ikna et', 'Kestirme yolu gösterir ve oyuncuya söyleyemediği bir şeyi söyler.'],
     ],
     clues: [

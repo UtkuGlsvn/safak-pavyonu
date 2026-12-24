@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: altin-kulak
+    name: safak-pavyonu
     runtime: node
     region: frankfurt
     plan: free

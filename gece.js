@@ -26,7 +26,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
   function start(room) {
     const s = room.auto;
     Object.assign(s, { phase: 'play', cep: START, ay: 100, it: 40, ef: 20, bill: [], turn: 0, tired: null, checked: -9, slept: 0, reis: false, result: null });
-    enterScene(room, 'salon', { title: 'Adisyon', place: 'Altın Kulak, gerçek bir gece' });
+    enterScene(room, 'salon', { title: 'Adisyon', place: 'Şafak Pavyonu, gerçek bir gece' });
     room.casts.salon = NIGHT_CAST.filter((c) => !c.type || !has(room, c.type)).map((c) => ({ hidden: false, can: 5, foe: false, ...c, id: uid() }));
     add(s, 'Masa açılışı', 1800);
     const free = NIGHT.pool.map((b, i) => ({ ...b, i })).filter((b) => !b.yok || !has(room, b.yok));

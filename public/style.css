@@ -2,7 +2,7 @@
   --night:#2c1238; --velvet:#411c4e; --velvet2:#57296a; --line:#7a4590;
   --neon:#ff7ba3; --neon-d:#c94474; --gold:#ffcf62; --gold-d:#d99527; --mint:#7fe3c6; --mint-d:#3da78a;
   --cream:#fff3dc; --mute:#dcb9dd; --paper:#fff3dc; --ink:#43203f; --ink2:#8d6581;
-  --logo:"Oleo Script",Georgia,serif; /* ş ve ğ içermez, yalnızca logo */
+  --logo:"Lobster",Georgia,serif; /* yalnızca logo */
   --display:"Baloo 2","Trebuchet MS",sans-serif; --body:"Nunito","Trebuchet MS",sans-serif;
 }
 *{box-sizing:border-box}
@@ -48,7 +48,7 @@ li:nth-child(3n) .blink,button:nth-child(3n) .blink{animation-delay:-1.7s}li:nth
 .sign svg{display:block;width:100%;max-width:520px;overflow:visible}
 .sign .tube{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 .sign .g{stroke:var(--gold);filter:drop-shadow(0 0 9px #f0a52f)}
-.sign text{font-family:var(--logo);font-size:118px;fill:#ffe3ec;stroke:var(--neon);stroke-width:2;filter:drop-shadow(0 0 13px #ff3d7d)}
+.sign text{font-family:var(--logo);font-size:158px;fill:#ffe3ec;stroke:var(--neon);stroke-width:2;filter:drop-shadow(0 0 13px #ff3d7d)}
 .sign text.sub{font:800 22px var(--body);letter-spacing:.3em;fill:var(--gold);stroke:none;filter:none}
 .sign .bad{animation:flick 6s infinite}
 @keyframes flick{0%,91%,94%,97%,100%{opacity:1}92%,95.500%{opacity:.25}}
@@ -93,7 +93,7 @@ li:nth-child(3n) .blink,button:nth-child(3n) .blink{animation-delay:-1.7s}li:nth
 .mods{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
 .mods span{background:var(--velvet2);border-radius:13px;padding:5px 13px;text-align:center;font-size:14px}
 .mods b{font:800 21px/1.1 var(--display);display:block;color:var(--gold)}
-.sheet input{margin-top:7px}.sheet .btn{width:100%;margin-top:18px}
+.sheet h3{font-size:18px;color:var(--gold);margin-bottom:4px}.sheet .btn{width:100%;margin-top:18px}
 
 /* ---- masa ---- */
 .table{height:100vh;height:100dvh;display:grid;gap:12px;padding:12px;grid-template:auto minmax(0,1fr)/300px minmax(0,1fr) 330px;grid-template-areas:"top top top" "left mid right"}
@@ -332,3 +332,15 @@ dl.sum{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px}dl
 .help .btn{align-self:flex-start;flex:none;margin-bottom:4px}
 .help :focus-visible{outline-color:#12654f}
 @media(max-width:1080px){.ghost.ask{display:none}}
+
+/* ---- müzik ---- */
+.sound .icon{position:relative}
+.sound:not(.on) .icon:after{content:"";position:absolute;left:-1px;top:9px;width:23px;height:2px;border-radius:2px;background:currentColor;rotate:45deg}
+.ghost.sound{margin-right:-8px}.ghost.sound.on{color:var(--gold)}
+.door .sound{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px}
+@media(max-width:560px){.top{gap:8px}.invite .a .icon{display:none}.ghost.sound{margin-right:-6px}}
+@media(max-width:560px){.top:has(.dawn) h1{font-size:15px;overflow:visible}.top:has(.dawn){gap:7px;padding-inline:10px 4px}.invite{padding:0 7px}.invite b{letter-spacing:.04em}.ghost{width:36px}.dawn span{gap:2px}.dawn i{width:8px;height:8px}}
+
+.dice{display:grid;place-items:center;flex:none;width:52px;padding:0}.dice .icon{width:24px;height:24px}.dice path{stroke-width:2}
+
+.pick .gone{display:none}.more{display:block;margin:14px auto 20px}

@@ -1,1 +1,1 @@
-{"version":"0.0.1","configurations":[{"name":"altin-kulak","runtimeExecutable":"node","runtimeArgs":["server.js"],"port":3333}]}
+{"version":"0.0.1","configurations":[{"name":"safak-pavyonu","runtimeExecutable":"node","runtimeArgs":["server.js"],"port":3333}]}

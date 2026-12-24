@@ -187,12 +187,10 @@ const playerMoves = {
   character(room, me, a) {
     need(!me.char, 'Karakterin zaten hazır.');
     need(own(TYPES, a.type), 'Bir karakter seç.');
-    const mem = (Array.isArray(a.memories) ? a.memories : []).slice(0, 3).map((m) => clean(m, 90)).filter(Boolean);
-    need(mem.length === 3, 'Üç anı yazman gerekiyor.');
     const other = holder(room, a.type);
     need(!other || other.bot, 'Bu karakteri az önce biri aldı. Başka birini seç.');
     if (other) { room.players.splice(room.players.indexOf(other), 1); delete room.pos[other.id]; }
-    seat(room, me, a.type, mem);
+    seat(room, me, a.type, TYPES[a.type].memories); // anılar karaktere aittir, istemciden alınmaz
   },
   roll(room, me, a) {
     need(me.char, 'Önce karakterini seç.');
@@ -367,7 +365,7 @@ export const forTests = { openSolo, act, view, rooms };
 /* ---------- HTTP ---------- */
 const FILES = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
-  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'],
+  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'], '/isimler.js': ['isimler.js', 'text/javascript'], '/muzik.js': ['muzik.js', 'text/javascript'],
   '/types.js': ['types.js', 'text/javascript'], '/avatars.js': ['avatars.js', 'text/javascript'],
 };
 const HEAD = {
@@ -466,5 +464,5 @@ export const server = http.createServer((req, res) => {
     json(res, e.status ?? 500, { error: e instanceof Bad ? e.message : 'Pavyonda bir şey kırıldı. Tekrar dene.' });
   });
 });
-server.listen(PORT, () => console.log(`Altın Kulak açık: http://localhost:${server.address().port}`));
+server.listen(PORT, () => console.log(`Şafak Pavyonu açık: http://localhost:${server.address().port}`));
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { flush(); process.exit(0); });

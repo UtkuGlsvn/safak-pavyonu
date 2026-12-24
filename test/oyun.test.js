@@ -4,12 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { TYPES, STATS } from '../public/types.js';
 import { face, faceFor } from '../public/avatars.js';
+import { nickname, stranger } from '../public/isimler.js';
 import { SCENES } from '../story.js';
 import { BEATS, LINES, PERSONAS } from '../macera.js';
 import { NIGHT, NIGHT_CAST } from '../adisyon.js';
 
 process.env.PORT = '0';
-process.env.DATA_FILE = path.join(os.tmpdir(), `altin-kulak-${process.pid}.json`);
+process.env.DATA_FILE = path.join(os.tmpdir(), `safak-pavyonu-${process.pid}.json`);
 const { server, forTests } = await import('../server.js');
 if (!server.listening) await new Promise((r) => server.once('listening', r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -28,7 +29,7 @@ async function state(token) {
   ac.abort();
   return JSON.parse(s.split('\n\n')[0].slice(6));
 }
-const hero = { move: 'character', type: 'memur', memories: ['a', 'b', 'c'] };
+const hero = { move: 'character', type: 'memur' };
 async function table() {
   const gm = await post('/api/rooms', { name: 'GM' });
   const pl = await post('/api/join', { name: 'Oyuncu', code: gm.code.toLowerCase() });
@@ -135,7 +136,7 @@ test('otomatik GM yüzlerce geceyi takılmadan bitirir', () => {
   for (let g = 0; g < 1500; g++) {
     const { room, me } = forTests.openSolo('Tek');
     const go = (a) => forTests.act(room, me, false, a);
-    go({ move: 'character', type: 'falci', memories: ['a', 'b', 'c'] });
+    go({ move: 'character', type: 'falci' });
     go({ move: 'bots', types: [[], ['zumrut'], ['sibel', 'nergis', 'gulseren']][g % 3] });
     go({ move: 'story', key: '0333' });
     go({ move: 'start' });
@@ -172,7 +173,7 @@ test('Adisyon gecesi takılmaz, bütün sonlara ulaşılır, sarhoşken hesap gi
     const { room, me } = forTests.openSolo('Tek');
     const go = (a) => forTests.act(room, me, false, a);
     const types = ['memur', 'kabadayi', 'assolist', 'klavyeci'];
-    go({ move: 'character', type: types[g % 4], memories: ['a', 'b', 'c'] });
+    go({ move: 'character', type: types[g % 4] });
     go({ move: 'bots', types: g % 2 ? ['zumrut', 'sibel'] : [] });
     go({ move: 'start' });
     let steps = 0;
@@ -204,6 +205,23 @@ test('arayüzün kullandığı her dosya sunulur', async () => {
   const files = [...app.matchAll(/from '\.(\/[\w-]+\.js)'/g)].map((m) => m[1]);
   assert.ok(files.includes('/yardim.js'));
   for (const f of files) assert.equal((await fetch(base + f)).status, 200, f);
+});
+
+test('rastgele isimler sınıra sığar, üst üste aynı gelmez', () => {
+  let a = '', b = '';
+  for (let i = 0; i < 3000; i++) {
+    const x = nickname(a), y = stranger(b);
+    assert.ok(x !== a && x.length <= 24, x);
+    assert.ok(y !== b && y.length <= 32, y);
+    a = x; b = y;
+  }
+});
+
+test('anılar karakterle gelir, oyuncu değiştiremez', async () => {
+  const gm = await post('/api/rooms', { name: 'gm' });
+  const pl = await post('/api/join', { name: 'pl', code: gm.code });
+  assert.equal((await post('/api/action', { ...hero, memories: ['x', 'y', 'z'] }, pl.token)).status, 200);
+  assert.deepEqual((await state(pl.token)).players[0].memories.map((m) => m.text), TYPES[hero.type].memories);
 });
 
 test('sağlık kontrolü çalışır, masa açma sınırlanır', async () => {

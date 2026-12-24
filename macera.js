@@ -100,7 +100,7 @@ export const BEATS = {
   dolmus: {
     pool: [
       { who: 'Neon Eşek', text: 'Neon tabeladan kopan eşek asfaltta kıvılcım saçarak dörtnala geliyor. "BUYRUN ABİ," diye anırıyor, "AİLE YERİMİZ VAR!"', opts: [
-        ['bilek', 'Fişini çek', 'Kuyruğunun ucunda gerçekten bir fiş varmış! Eşek sönüyor ve "Ayıp ettin," diyerek kaldırıma oturuyor.', '220 volt. {A} bir süre "ALTIN KULAK" diye yanıp sönüyor.'],
+        ['bilek', 'Fişini çek', 'Kuyruğunun ucunda gerçekten bir fiş varmış! Eşek sönüyor ve "Ayıp ettin," diyerek kaldırıma oturuyor.', '220 volt. {A} bir süre "ŞAFAK PAVYONU" diye yanıp sönüyor.'],
         ['racon', '"Yer ayırttık, sonra geliriz" de', 'Eşek kulaklarını dikiyor. "Hangi isme?" "Nazmiye Hanım." Eşek selam verip yol açıyor.', '"Rezervasyon listesinde yoksunuz," diyor eşek ve tamponu ısırıyor.'],
         ['yurek', 'Burnunu okşa', 'Cızırtı mırıltıya dönüyor. Meğer tabelada kırk yıldır kimse onu sevmemiş. Dolmuşun yanında koşmaya başlıyor.', 'Sıcak. Çok sıcak. Ama değdi mi? Biraz.'] ] },
       { who: 'Şoförsüz Ses', text: 'Boş şoför koltuğundan bir ses homurdanıyor: "Ücretleri alalım. Bu hatta para geçmez, bir pişmanlık uzatın. Üstü kalırsa veririz."', opts: [

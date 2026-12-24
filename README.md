@@ -1,4 +1,4 @@
-# Altın Kulak
+# Şafak Pavyonu
 
 Ulus'ta, saatin hep 03:33 olduğu bir pavyonda geçen, online masaüstü RYO. Tek başına (rastgele otomatik GM ve en fazla 3 yoldaş botla) ya da oda koduyla en fazla 8 kişi oynanır. GM'i bir insan da yönetebilir.
 
@@ -24,6 +24,8 @@ Node.js 20 veya üstü yeterli, kurulacak paket yok.
 - `public/types.js`: özellikler ve karakterler (adları sabit)
 - `public/avatars.js`: çizilmiş portreler
 - `public/maps.js`: sahne haritaları
+- `public/isimler.js`: rastgele isimler
+- `public/muzik.js`: tarayıcıda üretilen özgün müzik
 - `public/yardim.js`: oyun içi yardım metinleri
 - `GM-METNI.md`: aynı geceyi bir yapay zekâ sohbetinde oynatmak için metin (site kullanmaz)
 - `server.js`: odalar, zarlar, yetkiler, canlı güncelleme
