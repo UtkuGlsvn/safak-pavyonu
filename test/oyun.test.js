@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
+import { TYPES } from '../public/types.js';
 
 process.env.PORT = '0';
 process.env.DATA_FILE = path.join(os.tmpdir(), `altin-kulak-${process.pid}.json`);
 const { server, forTests } = await import('../server.js');
 if (!server.listening) await new Promise((r) => server.once('listening', r));
-const base = `http://localhost:${server.address().port}`;
+const base = `http://127.0.0.1:${server.address().port}`;
 test.after(() => { server.closeAllConnections(); server.close(); setTimeout(() => process.exit(), 50).unref(); });
 
 const post = async (url, body, token) => {
@@ -111,6 +112,7 @@ test('otomatik GM yüzlerce geceyi takılmadan bitirir', () => {
     const go = (a) => forTests.act(room, me, false, a);
     go({ move: 'character', type: 'falci', memories: ['a', 'b', 'c'] });
     go({ move: 'bots', types: [[], ['zumrut'], ['sibel', 'nergis', 'gulseren']][g % 3] });
+    go({ move: 'story', key: '0333' });
     go({ move: 'start' });
     let steps = 0;
     while (room.auto.phase === 'play') {
@@ -135,6 +137,41 @@ test('otomatik GM yüzlerce geceyi takılmadan bitirir', () => {
   console.log(ends);
   assert.equal(gms.size, 4);
   for (const k of ['sabah', 'ifsa', 'kapi', 'patron', 'basa']) assert.ok(ends[k], `${k} sonuna hiç ulaşılmadı`);
+});
+
+test('Adisyon gecesi takılmaz, bütün sonlara ulaşılır, sarhoşken hesap gizlenir', () => {
+  const tally = {}, turns = [];
+  // Üç oyuncu tipi: rastgele, iyi olduğu işi seçen, sürekli duble atan.
+  for (let g = 0; g < 1800; g++) {
+    const style = g % 3;
+    const { room, me } = forTests.openSolo('Tek');
+    const go = (a) => forTests.act(room, me, false, a);
+    const types = ['memur', 'kabadayi', 'assolist', 'klavyeci'];
+    go({ move: 'character', type: types[g % 4], memories: ['a', 'b', 'c'] });
+    go({ move: 'bots', types: g % 2 ? ['zumrut', 'sibel'] : [] });
+    go({ move: 'start' });
+    let steps = 0;
+    while (room.auto.phase === 'play') {
+      assert.ok(++steps < 200, 'gece takıldı');
+      const full = forTests.view(room, me.id), v = full.auto;
+      assert.ok(!/"(good|bad|gf|bf|fake|end)":/.test(JSON.stringify(v)), 'sır sızdı');
+      if (room.auto.ay <= 30 && v.beat && room.auto.at !== 'final') assert.ok(!/\d/.test(v.table.sum));
+      if (v.result) { go({ move: 'next', n: v.n }); continue; }
+      if (v.beat.check && style === 1) { go({ move: 'check', n: v.n }); continue; }
+      const open = v.beat.opts.filter((o) => !o.used && !o.missing.length);
+      const stats = TYPES[me.char.type].stats;
+      const best = [...open].sort((x, y) => (stats[y.stat] ?? 9) - (stats[x.stat] ?? 9))[0];
+      go({ move: 'choose', n: v.n, i: (style === 1 ? best : open[Math.floor(Math.random() * open.length)]).i, credit: style === 2 });
+    }
+    turns.push(room.auto.turn);
+    const row = (tally[['rastgele', 'akıllı', 'sarhoş'][style]] ??= {});
+    row[room.auto.end] = (row[room.auto.end] ?? 0) + 1;
+    if (room.auto.end === 'onuc') { go({ move: 'on13' }); assert.equal(forTests.view(room, me.id).auto.story, '0333'); assert.equal(room.auto.phase, 'play'); }
+    forTests.rooms.delete(room.code);
+  }
+  console.log(JSON.stringify(tally), 'tur', Math.min(...turns), Math.max(...turns));
+  const seen = new Set(Object.values(tally).flatMap(Object.keys));
+  for (const k of ['helal', 'odedi', 'simit', 'kacti', 'kovuldu', 'sizdi', 'onuc']) assert.ok(seen.has(k), `${k} sonuna ulaşılamadı`);
 });
 
 test('sağlık kontrolü çalışır, masa açma sınırlanır', async () => {

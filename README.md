@@ -2,6 +2,11 @@
 
 Ulus'ta, saatin hep 03:33 olduğu bir pavyonda geçen, online masaüstü RYO. Tek başına (rastgele otomatik GM ve en fazla 3 yoldaş botla) ya da oda koduyla en fazla 8 kişi oynanır. GM'i bir insan da yönetebilir.
 
+Otomatik GM'li masada iki hikâye var:
+
+- **Adisyon:** Gerçekçi pavyon gecesi, yaklaşık 9 tur. Cüzdan, adisyon, ayıklık, itibar ve efkar takip edilir, d20 atılır.
+- **03:33:** Karanlık masal, 6 sahne. Hesap anılarla ödenir, 2d6 atılır. Adisyon'da hesabı ödeyemeyen buraya geçebilir.
+
 ## Çalıştır
 
 Node.js 20 veya üstü yeterli, kurulacak paket yok.
@@ -13,10 +18,13 @@ Node.js 20 veya üstü yeterli, kurulacak paket yok.
 
 - `story.js`: sahneler, sırlar, ipuçları, olaylar (yalnızca GM'e gönderilir)
 - `macera.js`: otomatik GM'in olayları, sonlar, GM huyları ve yoldaş replikleri
+- `adisyon.js`: Adisyon gecesinin olayları, uydurma hesap satırları ve sonları
+- `gece.js`: Adisyon gecesinin kuralları (başlangıç parası ve tur sayısı en üstte)
 - `oto.js`: otomatik GM'in akışı ve botlar (yapay zekâ kullanmaz, hazır metinlerden rastgele seçer)
 - `public/types.js`: özellikler ve karakterler (adları sabit)
 - `public/avatars.js`: çizilmiş portreler
 - `public/maps.js`: sahne haritaları
+- `GM-METNI.md`: aynı geceyi bir yapay zekâ sohbetinde oynatmak için metin (site kullanmaz)
 - `server.js`: odalar, zarlar, yetkiler, canlı güncelleme
 - `public/app.js`, `public/style.css`: arayüz
 

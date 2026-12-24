@@ -2,8 +2,9 @@
 import { TYPES, STATS, MAX_BOTS } from './public/types.js';
 import { SCENES, EVENTS } from './story.js';
 import { BEATS, ITEMS, ENDINGS, COSTS, OWN, PERSONAS, LINES, ADVICE } from './macera.js';
+import { makeNight } from './gece.js';
 
-export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, pick, chance, broadcast, isOpen, maxClock }) {
+export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, pick, chance, broadcast, isOpen, maxClock, d, uid }) {
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const persona = (room) => PERSONAS.find((p) => p.key === room.auto.gm);
   const bots = (room) => room.players.filter((p) => p.bot);
@@ -12,7 +13,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
 
   function lobby(room) {
     const p = pick(PERSONAS.filter((x) => x.key !== room.auto?.gm));
-    room.auto = { phase: 'lobby', gm: p.key, n: 0 };
+    room.auto = { phase: 'lobby', gm: p.key, n: 0, story: room.auto?.story ?? 'adisyon' };
     room.gm.name = p.name;
   }
 
@@ -36,6 +37,9 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     const b = pick(named.length ? named : list);
     if (named.length || chance(0.6)) say(room, b, pick(LINES[b.char.type].chat), 900 + Math.random() * 900);
   }
+
+  const night = makeNight({ log, enterScene, need, clean, pick, chance, d, shuffle, persona, bots, has, say, react, uid });
+  const isNight = (room) => room.auto.story === 'adisyon';
 
   /* ----- akış ----- */
   const live = (room) => { const s = room.auto; const src = BEATS[s.scene]; return s.at === 'key' ? src.key : s.at === 'final' ? src.final : src.pool[s.at]; };
@@ -93,9 +97,30 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
       for (const b of bots(room)) if (!want.includes(b.char.type)) { room.players.splice(room.players.indexOf(b), 1); delete room.pos[b.id]; }
       for (const t of want) if (!has(room, t)) say(room, addBot(room, t), LINES[t].hi, 700);
     },
+    story(room, _, a) {
+      need(room.auto.phase === 'lobby', 'Gece zaten başladı.');
+      need(['adisyon', '0333'].includes(a.key), 'Böyle bir hikâye yok.');
+      room.auto.story = a.key;
+    },
+    check(room, me, a) {
+      const s = room.auto;
+      need(isNight(room) && s.phase === 'play' && !s.result && a.n === s.n && me.char, 'Bu an geçti.');
+      night.check(room, me, a, me);
+    },
+    // Hesabı ödeyemeyenler aynı masayla 03:33'e geçer.
+    on13(room, me) {
+      need(room.auto.phase === 'end' && room.auto.end === 'onuc', 'O masaya herkes oturamaz.');
+      moves.again(room);
+      room.auto.story = '0333';
+      moves.start(room, me);
+    },
     start(room, me) {
       need(room.auto.phase === 'lobby', 'Gece zaten başladı.');
       need(me.char, 'Önce karakterini seç.');
+      if (isNight(room)) {
+        log(room, { kind: 'say', who: room.gm.name, face: room.auto.gm, text: persona(room).hi });
+        return night.start(room);
+      }
       Object.assign(room.auto, { phase: 'play', step: 0, items: [], tired: null, route: ['salon', ...shuffle(['kulis', 'vestiyer', 'hamam']), 'dolmus', 'tumulus'] });
       log(room, { kind: 'say', who: room.gm.name, face: room.auto.gm, text: persona(room).hi });
       openScene(room);
@@ -106,6 +131,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
       const actor = room.players.find((x) => x.id === (a.by ?? me.id));
       need(actor?.char && (actor === me || actor.bot), 'Onun yerine karar veremezsin.');
       need(!(actor.bot && s.tired === actor.id), `${actor.char.name} biraz dinleniyor.`);
+      if (isNight(room)) return night.choose(room, me, a, actor);
       need(actor.can > 0, 'Önce ayağa kalkmak gerek.');
       need(!actor.owed, 'Önce bir anını bırakman gerek.');
       const beat = live(room), A = (t) => t.replaceAll('{A}', actor.char.name);
@@ -160,6 +186,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     next(room, _, a) {
       const s = room.auto;
       need(s.phase === 'play' && s.result && a.n === s.n, 'Bu an geçti.');
+      if (isNight(room)) return night.next(room);
       const h = humans(room);
       if (s.result.end) return finish(room, s.result.end);
       if (h.length && h.every((p) => p.memories.every((m) => m.lost))) return finish(room, 'personel');
@@ -180,8 +207,9 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
 
   function view(room) {
     const s = room.auto, p = persona(room);
-    const v = { phase: s.phase, n: s.n, gm: { key: p.key, name: p.name, desc: p.desc } };
+    const v = { phase: s.phase, n: s.n, story: s.story ?? '0333', gm: { key: p.key, name: p.name, desc: p.desc } };
     if (s.phase === 'lobby') return { ...v, hi: p.hi };
+    if (isNight(room)) return { ...v, ...night.view(room) };
     Object.assign(v, { step: s.step + 1, steps: s.route.length, items: s.items.map((k) => ({ key: k, ...ITEMS[k] })), tired: s.tired });
     if (s.phase === 'end') return { ...v, end: { key: s.end, ...ENDINGS[s.end] } };
     const { end, ...result } = s.result ?? {};

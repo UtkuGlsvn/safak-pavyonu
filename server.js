@@ -117,12 +117,13 @@ function settle(room) {
     while (b.owed > 0) playerMoves.forget(room, b, { index: pick(b.memories.map((m, i) => (m.lost ? -1 : i)).filter((i) => i >= 0)) });
   }
 }
-function enterScene(room, id) {
+function enterScene(room, id, as) {
   room.scene = id;
+  room.as = as ?? null; // aynı mekânda geçen başka bir hikâyenin başlığı
   const scene = sceneOf(room);
   room.casts[id] ??= scene.cast.filter((c) => !holder(room, c.type)).map((c) => ({ id: uid(), name: c.name, type: c.type, x: c.x, y: c.y, can: c.can, foe: !!c.foe, hidden: true }));
   room.players.forEach((p, i) => { placePlayer(room, p, i); p.skillUsed = false; });
-  log(room, { kind: 'scene', text: scene.title, sub: scene.place });
+  log(room, { kind: 'scene', text: (as ?? scene).title, sub: (as ?? scene).place });
 }
 function addHesap(room, p, n) {
   p.hesap += n;
@@ -150,7 +151,7 @@ function view(room, id) {
     code: room.code, you: { id, gm }, clock: room.clock, maxClock: MAX_CLOCK, intro: INTRO,
     gmName: room.gm.name, gmOnline: !!room.auto || online.has(room.gm.id),
     auto: room.auto && auto.view(room),
-    scene: { id: scene.id, title: scene.title, place: scene.place },
+    scene: { id: scene.id, title: (room.as ?? scene).title, place: (room.as ?? scene).place },
     players: room.players.map(({ token, ...p }) => ({ ...p, online: !!p.bot || online.has(p.id) })),
     pos: room.pos,
     cast: room.casts[room.scene].filter((c) => gm || !c.hidden).map((c) => (gm ? c : { ...c, can: undefined })),
@@ -205,7 +206,10 @@ const playerMoves = {
     const s = TYPES[me.char.type].skill;
     log(room, { kind: 'skill', who: me.char.name, type: me.char.type, title: s.name, text: s.text });
     // GM'siz oyunda yeteneğin somut bir karşılığı olur.
-    if (room.auto) {
+    if (room.auto?.story === 'adisyon' && room.auto.phase === 'play') {
+      room.auto.ef = Math.max(0, room.auto.ef - 15); room.auto.it = Math.min(100, room.auto.it + 5);
+      log(room, { kind: 'recall', who: me.char.name, note: 'masayı toparladı. Efkar 15 azaldı, itibar 5 arttı.' });
+    } else if (room.auto) {
       if (me.hesap > 0) { me.hesap--; log(room, { kind: 'recall', who: me.char.name, note: 'bir nefes aldı. Hesabından bir çizgi silindi.' }); }
       else if (me.can > 0 && me.can < MAX_CAN) { me.can++; log(room, { kind: 'recall', who: me.char.name, note: 'toparlandı. 1 Can kazandı.' }); }
     }
@@ -327,7 +331,7 @@ const commonMoves = {
 };
 
 const auto = makeAuto({
-  log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, broadcast, maxClock: MAX_CLOCK,
+  log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, broadcast, d, uid, maxClock: MAX_CLOCK,
   pick: (a) => (a.length ? pick(a) : undefined), chance: (p) => Math.random() < p, isOpen: (room) => rooms.get(room.code) === room,
 });
 function newRoom(gm) {
