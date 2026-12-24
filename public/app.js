@@ -3,7 +3,8 @@ import { face, faceFor, shortName, WHO } from './avatars.js';
 import { MAPS, SPOTS } from './maps.js';
 import { HELP, nextStep } from './yardim.js';
 import { nickname, stranger } from './isimler.js';
-import { music, toggle, mood } from './muzik.js';
+import { music, toggle, mood, duck } from './muzik.js';
+import * as ses from './ses.js';
 
 const root = document.getElementById('root');
 const NS = 'http://www.w3.org/2000/svg';
@@ -44,6 +45,7 @@ const ICONS = {
   tamam: 'M5 13l4 4L19 7',
   soru: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.800v.1',
   zar: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8.500 8.500v.1M15.500 8.500v.1M12 12v.1M8.500 15.500v.1M15.500 15.500v.1',
+  mik: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7',
   nota: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
   cik: 'M14 4H6v16h8M11 12h9M17 8.500l3.500 3.500-3.500 3.500',
 };
@@ -110,6 +112,7 @@ function enter(sess) {
   listen();
 }
 function leave(msg, forget) {
+  ses.hangup(false);
   stream?.abort(); stream = null;
   sessionStorage.removeItem(KEY);
   if (forget && saved()?.token === session?.token) localStorage.removeItem(KEY);
@@ -137,6 +140,8 @@ async function listen() {
         for (let i; (i = buf.indexOf('\n\n')) >= 0;) {
           const msg = buf.slice(0, i); buf = buf.slice(i + 2);
           if (msg.startsWith('event: kicked')) return leave('GM seni masadan kaldırdı.', true);
+          if (msg.startsWith('event: hello')) ses.hello(msg.split('data: ')[1]);
+          else if (msg.startsWith('event: signal')) ses.receive(JSON.parse(msg.split('\ndata: ')[1]));
           if (msg.startsWith('data: ')) { state = JSON.parse(msg.slice(6)); render(); }
         }
       }
@@ -267,7 +272,7 @@ const helpSeen = () => { try { return !!localStorage.getItem(HELP_SEEN); } catch
 const isNight = () => state.auto?.story === 'adisyon';
 function build() {
   const gm = state.you.gm;
-  const u = { gm, top: h('header.top'), left: h('aside.left'), strip: h('div.strip', { role: 'status', 'aria-label': 'Durum' }), slip: h('div'), info: h('div.info', { role: 'tooltip' }), badge: h('em.badge'), log: h('ol'), tokens: new Map() };
+  const u = { gm, top: h('header.top'), left: h('aside.left'), strip: h('div.strip', { role: 'status', 'aria-label': 'Durum' }), voice: h('div.voice', { role: 'group', 'aria-label': 'Sesli sohbet' }), slip: h('div'), info: h('div.info', { role: 'tooltip' }), badge: h('em.badge'), log: h('ol'), tokens: new Map() };
   u.tale = !gm && state.auto ? h('div.tale', { 'aria-live': 'polite' }) : null;
   u.bg = s('g'); u.layer = s('g');
   const clip = s('clipPath', { id: 'yuz' }, s('circle', { cx: 50, cy: 50, r: 50 })), frame = s('clipPath', { id: 'cerceve' }, s('rect', { width: 1000, height: 640, rx: 34 }));
@@ -293,7 +298,7 @@ function build() {
     for (const b of u.tabs.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
     if (id === 'right') u.scroll.scrollTop = 1e9;
   } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)), h('button', { onclick: help, 'aria-haspopup': 'dialog' }, icon('soru'), h('span', {}, 'Yardım')));
-  u.el = h(state.auto ? 'div.table.auto' : 'div.table', { 'data-tab': 'mid' }, u.top, u.left, h('section.mid', { 'aria-label': 'Sahne' }, u.stage, u.strip, u.tale), h('section.right', { 'aria-label': 'Adisyon ve oyun günlüğü' }, u.slip, u.scroll, form), u.tabs);
+  u.el = h(state.auto ? 'div.table.auto' : 'div.table', { 'data-tab': 'mid' }, u.top, u.left, h('section.mid', { 'aria-label': 'Sahne' }, u.stage, u.strip, u.voice, u.tale), h('section.right', { 'aria-label': 'Adisyon ve oyun günlüğü' }, u.slip, u.scroll, form), u.tabs);
   u.open = new Set(['anlat']);
   root.replaceChildren(u.el);
   return u;
@@ -305,7 +310,7 @@ function render() {
   const fresh = !ui || ui === 'create';
   if (fresh) ui = build();
   mood(isNight() ? 'adisyon' : '0333');
-  drawTop(); drawMap(); drawStrip(); drawSlip(); drawLog();
+  drawTop(); drawMap(); drawStrip(); drawVoice(); drawSlip(); drawLog();
   if (state.you.gm) drawBook(); else drawCard(me);
   if (ui.tale) drawTale(me);
   drawThrow();
@@ -411,7 +416,7 @@ function drawMap() {
       if (t.mine) drag(g, t.id);
     }
     g._t = t;
-    g.setAttribute('class', `tok${t.mine ? ' mine' : ''}${t.id === state.you.id ? ' me' : ''}${t.hidden || t.down ? ' hid' : ''}${g._drag ? ' drag' : ''}`);
+    g.setAttribute('class', `tok${t.mine ? ' mine' : ''}${t.id === state.you.id ? ' me' : ''}${t.hidden || t.down ? ' hid' : ''}${g._drag ? ' drag' : ''}${ses.voice.talks(t.id) ? ' talk' : ''}`);
     const c = g.querySelector('circle'), f = g.querySelector('.face');
     if (f && g._down !== !!t.down) { g._down = !!t.down; f.innerHTML = face(t.face, t.down ? 'down' : ''); }
     c.setAttribute('fill', t.color); c.setAttribute('stroke', t.ring);
@@ -464,6 +469,32 @@ function drawStrip() {
       h('b', {}, p.char ? shortName(p.char.type, p.char.name) : p.name),
       p.char ? h('small', {}, `Can ${p.can}/5, Hesap ${p.hesap}/6${p.online ? '' : ', çevrimdışı'}`) : h('small', {}, 'Karakterini seçiyor')))));
   });
+}
+/* ---- sesli sohbet ---- */
+ses.setup({ send: post, notify: toast,
+  change: () => { duck(ses.voice.on); if (ui?.voice) drawVoice(); },
+  onTalk: () => {
+    if (!ui?.tokens) return;
+    for (const [id, g] of ui.tokens) g.classList.toggle('talk', ses.voice.talks(id));
+    for (const el of ui.voice.querySelectorAll('[data-id]')) el.classList.toggle('talk', ses.voice.talks(el.dataset.id));
+  } });
+function drawVoice() {
+  ses.sync(state.voice);
+  const v = ses.voice, people = state.players.filter((p) => !p.bot).length + (state.auto ? 0 : 1);
+  // Tek başına oynarken yer kaplamasın; masaya biri daha gelince görünür.
+  ui.voice.hidden = people < 2 && !!state.auto && !v.on;
+  const micText = v.listener ? 'Yalnızca dinliyorsun' : v.muted ? 'Mikrofonu aç' : 'Mikrofonu kapat';
+  const list = state.voice.map((x) => ({ ...x, st: v.on && x.id !== state.you.id ? v.status(x.sid) : 'connected' }));
+  paint(ui.voice, [list, v.on, v.muted, v.listener, v.busy, state.players.map((p) => p.char?.type)], () => [
+    v.on ? [h(v.muted ? 'button.btn.quiet.small.mic.off' : 'button.btn.mint.small.mic', { 'data-k': 'mic', title: micText, 'aria-label': micText, disabled: v.listener, onclick: ses.mute }, icon('mik'), h('span', {}, micText)),
+      h('button.btn.quiet.small', { 'data-k': 'hang', 'aria-label': 'Sesten ayrıl', onclick: () => ses.hangup() }, 'Ayrıl')]
+      : h('button.btn.quiet.small.mic', { 'data-k': 'join', disabled: v.busy, onclick: () => ses.join(state.you.id) }, icon('mik'), v.busy ? 'Bağlanıyor...' : 'Sese katıl'),
+    list.length ? h('ul', {}, list.map((x) => {
+      const c = state.players.find((p) => p.id === x.id)?.char;
+      const note = x.st === 'failed' ? 'bağlanamadı' : x.st !== 'connected' ? 'bağlanıyor' : x.muted ? 'sessiz' : '';
+      return h(`li${x.muted ? '.muted' : ''}${v.talks(x.id) ? '.talk' : ''}`, { 'data-id': x.id }, c && avatar(c.type, '.lil'), h('span', {}, x.id === state.you.id ? 'Sen' : x.name), note && h('small', {}, note));
+    })) : h('small', {}, 'Seste kimse yok'),
+  ]);
 }
 // Adisyon fişi günlüğün üstünde durur; toplamı sekmedeki rozette de yazar.
 function drawSlip() {

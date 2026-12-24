@@ -31,6 +31,7 @@ export const HELP = {
   gm: ['GM masası', [
     ['Masayı kur', [
       'Üstteki kod rozetine bas, bağlantı kopyalanır. Arkadaşlarına yolla.',
+      'Konuşarak oynamak için haritanın altından "Sese katıl"a basın.',
       'Kişi eksikse GM defterinde "Oyuncular" altından yoldaş ekle.']],
     ['Sahneyi yönet', [
       '"Sahneyi anlat" altındaki metni günlüğe yaz, sonra "Ne yapıyorsunuz?" diye sor.',
@@ -45,7 +46,7 @@ export const HELP = {
     ['Bir tur nasıl geçer?', [
       'GM anlatır, sen ne yaptığını mesaj kutusuna yazarsın.',
       'GM zar isterse kartından o özelliğe bas: Bilek, Racon, Kafa ya da Yürek.',
-      'Haritada kendi karakterini sürükleyebilirsin.']],
+      'Haritada kendi karakterini sürükleyebilirsin. Konuşmak için altındaki "Sese katıl"a bas.']],
     ['Zar (2d6)', ['**10 ve üstü:** Oldu.', '**7 ile 9 arası:** Oldu ama bir bedeli var.', '**6 ve altı:** Olmadı.', '**Çift altı ya da çift bir:** Efsane ya da rezalet.']],
     ['Neyi kollamalısın?', [
       '**Can:** 5 ile başlarsın. Biterse yere serilirsin.',

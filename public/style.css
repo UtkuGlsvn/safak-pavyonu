@@ -344,3 +344,15 @@ dl.sum{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px}dl
 .dice{display:grid;place-items:center;flex:none;width:52px;padding:0}.dice .icon{width:24px;height:24px}.dice path{stroke-width:2}
 
 .pick .gone{display:none}.more{display:block;margin:14px auto 20px}
+
+/* ---- sesli sohbet ---- */
+.voice{flex:none;display:flex;align-items:center;gap:8px;background:var(--velvet);border-radius:16px;padding:7px 10px;overflow-x:auto}
+.voice[hidden]{display:none}.voice .btn{flex:none;min-height:40px}.voice>small{color:#ecd3ec;font-size:14px}
+.mic{display:inline-flex;align-items:center;gap:7px}.mic .icon{width:19px;height:19px;position:relative}
+.mic.off .icon:after{content:"";position:absolute;left:-1px;top:9px;width:22px;height:2px;border-radius:2px;background:currentColor;rotate:45deg}
+.voice ul{display:flex;gap:6px}.voice li{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;padding:3px 9px 3px 4px;border-radius:20px;border:2px solid transparent;transition:border-color .12s,background .12s}
+.voice li small{color:#ecd3ec;font-size:13px}.voice li.muted .av{opacity:.55}.voice li.talk{border-color:var(--mint);background:#7fe3c62e}
+.voice li>span:first-child:not(.av){padding-left:6px}
+.tok.talk .ring{stroke:var(--mint);filter:drop-shadow(0 0 14px var(--mint))}
+.voice li .av{width:30px;height:30px}
+@media(max-width:560px){.mic span:not(.icon){display:none}.voice .mic{min-width:44px;justify-content:center}}

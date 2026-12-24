@@ -14,6 +14,9 @@ const MAX_PLAYERS = 8, MAX_ROOMS = 500, MAX_LOG = 200, MAX_CLOCK = 8, MAX_CAN = 
 const ROOM_TTL = 14 * 864e5, EMPTY_TTL = 864e5; // kimsenin oturmadığı masa bir günde silinir
 const MAX_STREAMS = 5;                          // bir kişinin aynı anda açık sekmesi
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // yalnızca ters vekil arkasında aç
+// Sesli sohbet: STUN adresi buldurur, TURN (isteğe bağlı) doğrudan bağlanamayanlara aktarır.
+const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+if (process.env.TURN_URL) ICE.push({ urls: process.env.TURN_URL.split(',').map((u) => u.trim()), username: process.env.TURN_USER, credential: process.env.TURN_PASS });
 const expired = (r) => Date.now() - r.touched > (r.players.length ? ROOM_TTL : EMPTY_TTL);
 
 const rooms = new Map();     // kod -> oda
@@ -160,6 +163,7 @@ function view(room, id) {
     cast: room.casts[room.scene].filter((c) => gm || !c.hidden).map((c) => (gm ? c : { ...c, can: undefined })),
     clues: room.clues,
     log: room.log.filter((l) => gm || !l.secret),
+    voice: [...(streams.get(room.code) ?? [])].filter((s) => s.voice).map((s) => ({ sid: s.sid, id: s.id, name: members(room).find((m) => m.id === s.id)?.name, muted: s.voice.muted })),
     ...(gm && { book: { secret: SECRET, moves: BAD_MOVES, scenes: SCENES.map(({ id, title }) => ({ id, title })), scene } }),
   };
 }
@@ -365,7 +369,7 @@ export const forTests = { openSolo, act, view, rooms };
 /* ---------- HTTP ---------- */
 const FILES = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
-  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'], '/isimler.js': ['isimler.js', 'text/javascript'], '/muzik.js': ['muzik.js', 'text/javascript'],
+  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'], '/isimler.js': ['isimler.js', 'text/javascript'], '/ses.js': ['ses.js', 'text/javascript'], '/muzik.js': ['muzik.js', 'text/javascript'],
   '/types.js': ['types.js', 'text/javascript'], '/avatars.js': ['avatars.js', 'text/javascript'],
 };
 const HEAD = {
@@ -374,10 +378,10 @@ const HEAD = {
 };
 const json = (res, status, body) => { res.writeHead(status, { ...HEAD, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
 
-async function body(req) {
+async function body(req, max = 8000) {
   let s = '';
   req.setEncoding('utf8');
-  for await (const c of req) { s += c; if (s.length > 8000) throw new Bad('Mesaj çok uzun.', 413); }
+  for await (const c of req) { s += c; if (s.length > max) throw new Bad('Mesaj çok uzun.', 413); }
   let v;
   try { v = JSON.parse(s); } catch { throw new Bad('Geçersiz istek.'); }
   need(v && typeof v === 'object', 'Geçersiz istek.');
@@ -404,7 +408,8 @@ async function handle(req, res) {
     const { room, me } = auth(req);
     need([...(streams.get(room.code) ?? [])].filter((x) => x.id === me.id).length < MAX_STREAMS, 'Çok fazla sekme açık.', 429);
     res.writeHead(200, { ...HEAD, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' });
-    const s = { res, id: me.id };
+    const s = { res, id: me.id, sid: uid() };
+    res.write(`event: hello\ndata: ${s.sid}\n\n`);
     if (!streams.has(room.code)) streams.set(room.code, new Set());
     streams.get(room.code).add(s);
     const beat = setInterval(() => res.write(': tık\n\n'), 20000);
@@ -444,6 +449,29 @@ async function handle(req, res) {
     const p = sit(room, name);
     broadcast(room);
     return json(res, 201, { code: room.code, token: p.token });
+  }
+  if (url.pathname === '/api/voice') {
+    const { token, room, me } = auth(req);
+    limit(`ses ${token}`, 30, 10e3, 'Mikrofonu biraz dinlendir.');
+    const a = await body(req);
+    if (a.check) return json(res, 200, { ice: ICE });
+    const all = [...(streams.get(room.code) ?? [])], s = all.find((x) => x.sid === a.sid && x.id === me.id);
+    need(s, 'Bağlantın yenilendi, sese yeniden katıl.', 409);
+    // Bir kişi aynı anda tek sekmeden konuşur.
+    if (a.on) for (const x of all) if (x.id === me.id && x !== s) x.voice = null;
+    s.voice = a.on ? { muted: !!a.muted } : null;
+    broadcast(room);
+    return json(res, 200, { ice: ICE });
+  }
+  if (url.pathname === '/api/signal') {
+    const { token, room, me } = auth(req);
+    limit(`sinyal ${token}`, 400, 10e3, 'Ses bağlantısı çok hızlı deniyor.');
+    const a = await body(req, 24000);
+    const all = [...(streams.get(room.code) ?? [])].filter((x) => x.voice);
+    const from = all.find((x) => x.sid === a.from && x.id === me.id), to = all.find((x) => x.sid === a.to);
+    need(from && to && typeof a.data === 'string', 'Bu kişi seste değil.', 409);
+    to.res.write(`event: signal\ndata: ${JSON.stringify({ from: from.sid, data: a.data })}\n\n`);
+    return json(res, 200, { ok: true });
   }
   if (url.pathname === '/api/action') {
     const { token, room, me, gm } = auth(req);

@@ -25,6 +25,7 @@ Node.js 20 veya üstü yeterli, kurulacak paket yok.
 - `public/avatars.js`: çizilmiş portreler
 - `public/maps.js`: sahne haritaları
 - `public/isimler.js`: rastgele isimler
+- `public/ses.js`: sesli sohbet (WebRTC). Ses sunucudan geçmez; mikrofon için HTTPS ya da localhost gerekir
 - `public/muzik.js`: tarayıcıda üretilen özgün müzik
 - `public/yardim.js`: oyun içi yardım metinleri
 - `GM-METNI.md`: aynı geceyi bir yapay zekâ sohbetinde oynatmak için metin (site kullanmaz)
@@ -49,6 +50,7 @@ Başka bir yerde barındırmak için `Dockerfile` hazır. Sürekli çalışan te
 | --- | --- |
 | `PORT` | Dinlenecek port (varsayılan 3333) |
 | `DATA_FILE` | Masaların tutulduğu dosya |
+| `TURN_URL`, `TURN_USER`, `TURN_PASS` | İsteğe bağlı. Doğrudan bağlanamayan oyuncuların sesini aktaran TURN sunucusu |
 | `TRUST_PROXY` | Yalnızca ters vekil arkasında `1` yap; istek sınırları gerçek ziyaretçi adresini kullanır |
 
 Masalar 14 gün, hiç oyuncu oturmamışsa 1 gün kullanılmayınca silinir.

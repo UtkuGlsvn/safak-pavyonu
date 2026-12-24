@@ -25,9 +25,9 @@ async function state(token) {
   const r = await fetch(base + '/api/stream', { headers: { authorization: `Bearer ${token}` }, signal: ac.signal });
   let s = '';
   const dec = new TextDecoder();
-  for await (const c of r.body) { s += dec.decode(c, { stream: true }); if (s.includes('\n\n')) break; }
+  for await (const c of r.body) { s += dec.decode(c, { stream: true }); if (/(^|\n\n)data: .*\n\n/.test(s)) break; }
   ac.abort();
-  return JSON.parse(s.split('\n\n')[0].slice(6));
+  return JSON.parse(s.split('\n\n').find((x) => x.startsWith('data: ')).slice(6));
 }
 const hero = { move: 'character', type: 'memur' };
 async function table() {
@@ -222,6 +222,32 @@ test('anılar karakterle gelir, oyuncu değiştiremez', async () => {
   const pl = await post('/api/join', { name: 'pl', code: gm.code });
   assert.equal((await post('/api/action', { ...hero, memories: ['x', 'y', 'z'] }, pl.token)).status, 200);
   assert.deepEqual((await state(pl.token)).players[0].memories.map((m) => m.text), TYPES[hero.type].memories);
+});
+
+test('sesli sohbet: sinyal yalnızca aynı masada, seste olanlar arasında gider', async () => {
+  const gm = await post('/api/rooms', { name: 'gm' }), pl = await post('/api/join', { name: 'pl', code: gm.code }), far = await post('/api/rooms', { name: 'uzak' });
+  const open = async (token) => {
+    const ac = new AbortController(), o = { got: '', ac };
+    const r = await fetch(base + '/api/stream', { headers: { authorization: `Bearer ${token}` }, signal: ac.signal });
+    (async () => { const dec = new TextDecoder(); for await (const c of r.body) o.got += dec.decode(c, { stream: true }); })().catch(() => {});
+    while (!o.got.includes('event: hello')) await new Promise((ok) => setTimeout(ok, 5));
+    o.sid = o.got.match(/event: hello\ndata: (\w+)/)[1];
+    return o;
+  };
+  const a = await open(gm.token), b = await open(pl.token), c = await open(far.token);
+  const sig = (from, to, token) => post('/api/signal', { from, to, data: 'merhaba' }, token).then((r) => r.status);
+  assert.equal(await sig(a.sid, b.sid, gm.token), 409, 'sese katılmadan gitmez');
+  for (const [s, t] of [[a, gm], [b, pl], [c, far]]) assert.equal((await post('/api/voice', { sid: s.sid, on: true }, t.token)).status, 200);
+  assert.equal((await state(gm.token)).voice.length, 2);
+  assert.equal(await sig(a.sid, b.sid, gm.token), 200);
+  assert.equal(await sig(a.sid, c.sid, gm.token), 409, 'başka masaya gitmez');
+  assert.equal(await sig(b.sid, a.sid, gm.token), 409, 'başkasının adına gitmez');
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.ok(b.got.includes('event: signal') && !c.got.includes('event: signal'));
+  b.ac.abort();
+  await new Promise((ok) => setTimeout(ok, 50));
+  assert.equal((await state(gm.token)).voice.length, 1, 'bağlantısı kopan sesten düşer');
+  a.ac.abort(); c.ac.abort();
 });
 
 test('sağlık kontrolü çalışır, masa açma sınırlanır', async () => {

@@ -98,6 +98,8 @@ export async function render(mood) {
 
 /* ---- çalar ---- */
 const KEY = 'safak-pavyonu-muzik', VOLUME = 0.45;
+let low = false;
+const level = () => VOLUME * (low ? 0.3 : 1);
 const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 const cache = {};
 let ctx, now = null, want = 'adisyon';
@@ -111,7 +113,7 @@ async function play() {
   fade();
   const src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
   src.buffer = buffer; src.loop = true;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(VOLUME, t + 1.5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level(), t + 1.5);
   src.connect(g).connect(ctx.destination); src.start();
   now = { mood, src, g };
 }
@@ -134,6 +136,13 @@ export function toggle() {
   music.change(music.on);
 }
 export function mood(key) { if (want !== key) { want = key; play().catch(() => {}); } }
+
+// Sesli sohbet sırasında müzik kısılır.
+export function duck(on) {
+  if (low === on) return;
+  low = on;
+  if (now) { const t = ctx.currentTime, { gain } = now.g; gain.cancelScheduledValues(t); gain.setValueAtTime(gain.value, t); gain.linearRampToValueAtTime(level(), t + 0.5); }
+}
 
 // Geçen sefer açık bırakıldıysa ilk dokunuşta kaldığı yerden başlar.
 if (music.on) {
