@@ -36,7 +36,9 @@ function avatar(key, cls = '', mood) {
   return el;
 }
 // İnce çizgili simgeler, 24x24.
+const REPO = 'https://github.com/UtkuGlsvn/safak-pavyonu';
 const ICONS = {
+  kod: 'M8.500 7 3.500 12l5 5M15.500 7l5 5-5 5M13.500 4.500l-3 15',
   sahne: 'M4 5h16M5 5v14M19 5v14M5 5c0 6 3 9 6 10M19 5c0 6-3 9-6 10M3 19h18',
   defter: 'M6 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM5 17a2 2 0 0 1 2-2h12M9 8h6',
   kart: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 7.500a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600M8 17c.5-2 2-3 4-3s3.500 1 4 3',
@@ -194,7 +196,7 @@ function door() {
         h('li', {}, h('h3', {}, 'Sabahı getir'), h('p', {}, 'Bir gecede paran, öbüründe anıların tükenir. İkisinde de mesele, içeri girdiğin gibi çıkabilmek.'))),
       h('h2', {}, 'Masaya oturanlar'), h('ul.crew.five', {}, all.filter(([, t]) => !t.house).map(person)),
       h('h2', {}, 'Pavyonun kadınları'), h('p.under', {}, 'Bu geceyi ayakta tutanlar. Onlarla oynayabilir ya da birini yoldaş alabilirsin.'),
-      h('ul.crew.four', {}, all.filter(([, t]) => t.house).map(person)))));
+      h('ul.crew.four', {}, all.filter(([, t]) => t.house).map(person)))), footer());
 }
 
 /* ---------- karakter ---------- */
@@ -232,7 +234,7 @@ function create() {
         } }, `${t.name} olarak gir`)));
   };
   drawCards(); drawSheet();
-  root.replaceChildren(h('div.create', {}, h('h1', {}, 'Bu gece kim oluyorsun?'), h('p', {}, state.intro), cards, more, sheet));
+  root.replaceChildren(h('div.create', {}, h('h1', {}, 'Bu gece kim oluyorsun?'), h('p', {}, state.intro), cards, more, sheet), footer());
   more.setAttribute('aria-controls', 'karakterler');
   trim();
   let wide = 0;
@@ -240,6 +242,9 @@ function create() {
   scrollTo(0, 0);
   create.sync = () => { if (holder(type) && !busy) { type = Object.keys(TYPES).find((id) => !holder(id)); drawSheet(); } drawCards(); };
 }
+
+const repoLink = (cls, ...text) => h(`a${cls}`, { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'Projenin GitHub sayfası, yeni sekmede açılır' }, icon('kod'), ...text);
+const footer = () => h('footer.alt', {}, h('span', {}, 'Şafak Pavyonu açık kaynaklıdır.'), repoLink('', 'GitHub\'da gör'));
 
 /* ---------- yardım ---------- */
 const HELP_SEEN = `${KEY}-yardim`;
@@ -259,7 +264,7 @@ function help() {
     h('div.help-in', {}, h('h2', { id: 'yardim-baslik' }, 'Nasıl oynanır?'),
       h('div.now', {}, h('b', {}, 'Şimdi ne yapmalısın?'), h('p', {}, nextStep(state))),
       keys.length > 1 && tabs, body,
-      h('button.btn', { type: 'button', autofocus: true, onclick: () => d.close() }, 'Anladım')));
+      h('div.help-end', {}, h('button.btn', { type: 'button', autofocus: true, onclick: () => d.close() }, 'Anladım'), repoLink('.repo', 'Açık kaynak: GitHub'))));
   show(keys[0]);
   document.body.append(d);
   d.showModal();
@@ -297,8 +302,8 @@ function build() {
     u.el.dataset.tab = id;
     for (const b of u.tabs.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
     if (id === 'right') u.scroll.scrollTop = 1e9;
-  } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)), h('button', { onclick: help, 'aria-haspopup': 'dialog' }, icon('soru'), h('span', {}, 'Yardım')));
-  u.el = h(state.auto ? 'div.table.auto' : 'div.table', { 'data-tab': 'mid' }, u.top, u.left, h('section.mid', { 'aria-label': 'Sahne' }, u.stage, u.strip, u.voice, u.tale), h('section.right', { 'aria-label': 'Adisyon ve oyun günlüğü' }, u.slip, u.scroll, form), u.tabs);
+  } }, icon(ic), h('span', {}, name), id === 'right' && u.badge)), h('button', { onclick: help, 'aria-haspopup': 'dialog' }, icon('soru'), h('span', {}, 'Yardım')), repoLink('.tab', h('span', {}, 'GitHub')));
+  u.el = h(state.auto ? 'div.table.auto' : 'div.table', { 'data-tab': 'mid' }, u.top, u.left, h('section.mid', { 'aria-label': 'Sahne' }, u.stage, u.strip, u.voice, u.tale), h('section.right', { 'aria-label': 'Adisyon ve oyun günlüğü' }, u.slip, u.scroll, form), u.tabs, footer());
   u.open = new Set(['anlat']);
   root.replaceChildren(u.el);
   return u;

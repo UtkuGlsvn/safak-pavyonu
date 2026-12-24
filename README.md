@@ -54,3 +54,7 @@ Başka bir yerde barındırmak için `Dockerfile` hazır. Sürekli çalışan te
 | `TRUST_PROXY` | Yalnızca ters vekil arkasında `1` yap; istek sınırları gerçek ziyaretçi adresini kullanır |
 
 Masalar 14 gün, hiç oyuncu oturmamışsa 1 gün kullanılmayınca silinir.
+
+## Lisans
+
+[MIT](LICENSE). Kullanabilir, değiştirebilir ve dağıtabilirsin; lisans metnini koruman yeterli.
