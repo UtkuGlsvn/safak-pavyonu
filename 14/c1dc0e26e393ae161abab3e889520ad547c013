@@ -1,0 +1,30 @@
+public/style.css
+  s_535c016c2561f6::t_ff25f3a9dd145a 317-334
+README.md
+  s_535c016c2561f6::t_f00ceb50cd59ab 27
+server.js
+  s_535c016c2561f6::t_f00ceb50cd59ab 370
+public/yardim.js
+  s_535c016c2561f6::t_ff25f3a9dd145a 1-74
+test/oyun.test.js
+  s_535c016c2561f6::t_ea6d2c298308a6 202-208
+public/app.js
+  s_535c016c2561f6::t_30896bf86483fd 211-212
+  s_535c016c2561f6::t_ff25f3a9dd145a 4,43,97,208-210,213-233,262,264,274-275,280,299
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "14c1dc0e26e393ae161abab3e889520ad547c013",
+  "prompts": {},
+  "sessions": {
+    "s_535c016c2561f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b79363b-c9ad-4eff-9c41-e9d65a12e0d7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "UtkuGlsvn <24415314+UtkuGlsvn@users.noreply.github.com>"
+    }
+  }
+}
