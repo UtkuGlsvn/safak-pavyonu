@@ -1,0 +1,40 @@
+public/app.js
+  s_535c016c2561f6::t_bcffdb3580fa35 486,489-490
+  s_535c016c2561f6::t_eee6216c33d13f 6-7,48,115,143-144,275,301,313,419,473-485,487-488,491-497
+  s_535c016c2561f6::t_37a5e074184d9a 498
+public/muzik.js
+  s_535c016c2561f6::t_eee6216c33d13f 101-102,116,140-145
+  s_535c016c2561f6::t_57fc3087ddff75 146
+server.js
+  s_535c016c2561f6::t_eee6216c33d13f 17-19,166,372,381,384,411-412,453-475
+public/ses.js
+  s_535c016c2561f6::t_d17294910c2272 52
+  s_535c016c2561f6::t_eee6216c33d13f 1-51,53-141
+test/oyun.test.js
+  s_535c016c2561f6::t_eee6216c33d13f 28,30,227-250
+  s_535c016c2561f6::t_2fb65b7b237b5a 251-252
+public/style.css
+  s_535c016c2561f6::t_bcffdb3580fa35 358
+  s_535c016c2561f6::t_eee6216c33d13f 347-356
+  s_535c016c2561f6::t_99e4be7bc5b31f 357
+public/yardim.js
+  s_535c016c2561f6::t_eee6216c33d13f 34,49
+README.md
+  s_535c016c2561f6::t_eee6216c33d13f 28,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "220caa76dc168855445a8976357b672fb2bbf9df",
+  "prompts": {},
+  "sessions": {
+    "s_535c016c2561f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b79363b-c9ad-4eff-9c41-e9d65a12e0d7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "UtkuGlsvn <24415314+UtkuGlsvn@users.noreply.github.com>"
+    }
+  }
+}
