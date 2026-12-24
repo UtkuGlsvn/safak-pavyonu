@@ -34,7 +34,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     s.queue = ['perde', ...draw(0, 2), ...draw(1, 3), ...draw(2, 2), 'final'];
     open(room, s.queue.shift());
   }
-  const fill = (room, text, p) => text.replaceAll('{A}', p.char.name).replaceAll('{M}', pick(p.memories).text);
+  const fill = (room, text, p) => text.replaceAll('{A}', p.char.name).replaceAll('{D}', () => TYPES[p.char.type].dert).replaceAll('{M}', () => pick(p.memories).text);
   function open(room, at) {
     const s = room.auto;
     s.at = at; s.used = []; s.n++; s.result = null; s.aside = null; s.turn++;

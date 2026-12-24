@@ -3,23 +3,25 @@ const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const glow = (id, c, o = 0.55) => `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
 const pool = (id, x, y, r, ry = r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="url(#${id})"/>`;
 const label = (x, y, t, rot = 0) => `<text class="map-label" x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})">${t}</text>`;
-const table = (x, y, n, hot) => `<g>${many(5, (i) => {
-  const a = (i / 5) * Math.PI * 2 - 1.2;
-  return `<circle cx="${(x + Math.cos(a) * 45).toFixed(1)}" cy="${(y + Math.sin(a) * 45).toFixed(1)}" r="12" fill="#5b2030" stroke="#1d0a13" stroke-width="2"/>`;
-})}<circle cx="${x}" cy="${y}" r="31" fill="${hot ? '#f0e2c4' : '#a98a6b'}" stroke="#1d0a13" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#3a1522">${n}</text></g>`;
-const wall = (fill, inner = '') => `<rect width="1000" height="640" fill="#14070e"/><rect x="24" y="24" width="952" height="592" rx="6" fill="${fill}"/>${inner}<rect x="24" y="24" width="952" height="592" rx="6" fill="none" stroke="#0c0408" stroke-width="10"/>`;
+// Arka plandaki masalar siliktir, yalnızca 13 numara öne çıkar.
+const table = (x, y, n) => `<g opacity=".25"><circle cx="${x}" cy="${y}" r="33" fill="#c9a6b8"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" font-weight="800" fill="#2c1238">${n}</text></g>`;
+const table13 = (x, y) => `<g class="spot" data-spot="masa" tabindex="0" role="button" aria-label="Masa 13"><circle cx="${x}" cy="${y}" r="74" fill="transparent"/>${many(6, (i) => {
+  const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+  return `<circle cx="${(x + Math.cos(a) * 60).toFixed(1)}" cy="${(y + Math.sin(a) * 60).toFixed(1)}" r="13" fill="#8a4a72"/>`;
+})}<circle class="hot" cx="${x}" cy="${y}" r="42" fill="#fff3dc" stroke="#ffcf62" stroke-width="5"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-size="29" font-weight="800" fill="#43203f">13</text></g>`;
+const wall = (fill, inner = '') => `<rect width="1000" height="640" fill="#371843"/><rect x="24" y="24" width="952" height="592" rx="18" fill="${fill}"/>${inner}<rect x="24" y="24" width="952" height="592" rx="18" fill="none" stroke="#1d0a24" stroke-width="6"/>`;
 
 export const MAPS = {
-  salon: () => `<defs>${glow('g1', '#ff5674')}${glow('g2', '#efb44a', 0.5)}
-    <pattern id="p1" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 6 54 30 30 54 6 30Z" fill="none" stroke="#7a2a3d" stroke-width="2"/><circle cx="30" cy="30" r="4" fill="#8c3547"/></pattern></defs>
-    ${wall('#4d1728', '<rect x="24" y="24" width="952" height="592" fill="url(#p1)"/>')}
-    <path d="M330 29h340v88q-170 74-340 0z" fill="#87592f" stroke="#1d0a13" stroke-width="5"/>${many(9, (i) => `<path d="M${350 + i * 37} 32v${92 + Math.sin((i / 8) * Math.PI) * 28}" stroke="#6b4423" stroke-width="2"/>`)}
-    ${pool('g1', 500, 110, 260, 170)}<circle cx="500" cy="92" r="17" fill="#e6c98f" stroke="#1d0a13" stroke-width="3"/>${label(500, 58, 'SAHNE')}
-    <rect x="48" y="190" width="72" height="300" rx="8" fill="#1f5f5b" stroke="#0d2b29" stroke-width="5"/>${many(7, (i) => `<circle cx="84" cy="${220 + i * 40}" r="8" fill="${['#e8b13d', '#d9e6d0', '#c9423f'][i % 3]}"/><circle cx="146" cy="${220 + i * 40}" r="11" fill="#2b0f1a"/>`)}${label(66, 344, 'BAR', -90)}
+  salon: () => `<defs>${glow('g1', '#ff7ba3', 0.5)}${glow('g2', '#ffcf62', 0.42)}
+    <pattern id="p1" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 6 54 30 30 54 6 30Z" fill="none" stroke="#ffd9ea" stroke-width="2"/></pattern></defs>
+    ${wall('#47183f', '<rect x="24" y="24" width="952" height="592" fill="url(#p1)" opacity=".07"/>')}
+    ${pool('g1', 500, 110, 300, 190)}
+    <g class="spot" data-spot="sahne" tabindex="0" role="button" aria-label="Sahne"><path class="hot" d="M330 29h340v84q-170 70-340 0z" fill="#9a6238" stroke="#d99a5f" stroke-width="3"/><path d="M352 101q148 52 296 0" fill="none" stroke="#ffe0b0" stroke-width="2" opacity=".55"/>${label(500, 60, 'SAHNE')}</g>
+    <path d="M52 190h44q14 0 14 14v272q0 14-14 14H52" fill="#2b1035" fill-opacity=".55" stroke="#c79bd0" stroke-width="3" opacity=".7"/>${label(80, 344, 'BAR', -90)}
     ${table(255, 235, 7)}${table(300, 380, 9)}${table(235, 520, 4)}${table(700, 245, 11)}${table(760, 390, 2)}${table(700, 530, 5)}
-    ${pool('g2', 500, 390, 200)}${table(500, 335, 13, true)}
-    <path d="M976 150v120" stroke="#c9423f" stroke-width="16"/><path d="M976 150v120" stroke="#7a1f2a" stroke-width="16" stroke-dasharray="6 8"/>${label(944, 212, 'KULİS', 90)}
-    <rect x="440" y="598" width="120" height="20" fill="#3b2418"/>${label(500, 588, 'ÇIKIŞ (SÖZDE)')}`,
+    ${pool('g2', 500, 335, 230)}${table13(500, 335)}
+    <path d="M971 150v120M962 150h9M962 270h9" fill="none" stroke="#c79bd0" stroke-width="3" opacity=".8"/>${label(946, 212, 'KULİS', 90)}
+    <path d="M440 611h120M440 602v9M560 602v9" fill="none" stroke="#c79bd0" stroke-width="3" opacity=".8"/>${label(500, 594, 'ÇIKIŞ (SÖZDE)')}`,
 
   kulis: () => `<defs>${glow('g1', '#ffd98a', 0.7)}${glow('g2', '#d9a441', 0.6)}</defs>
     ${wall('#5a3442', many(15, (i) => `<path d="M24 ${64 + i * 40}h952" stroke="#4b2a37" stroke-width="3"/>`))}
@@ -44,7 +46,7 @@ export const MAPS = {
 
   hamam: () => `<defs>${glow('g1', '#8fe0d0', 0.5)}${glow('g2', '#e6efe9', 0.22)}</defs>
     ${wall('#4b5552', many(9, (r) => many(14, (i) => `<rect x="${30 + i * 72 - (r % 2) * 34}" y="${30 + r * 66}" width="68" height="62" rx="5" fill="${['#525d59', '#465049', '#5a6560'][(i * 3 + r) % 3]}"/>`)))}
-    <rect width="24" height="640" fill="#14070e"/><rect x="976" width="24" height="640" fill="#14070e"/>
+    <rect width="24" height="640" fill="#371843"/><rect x="976" width="24" height="640" fill="#371843"/>
     <path d="M500 170 620 220 670 330 620 440 500 490 380 440 330 330 380 220Z" fill="#b9b4a2" stroke="#2a302d" stroke-width="7"/><path d="M500 205 595 244 635 330 595 416 500 455 405 416 365 330 405 244Z" fill="none" stroke="#918c7b" stroke-width="4"/>${label(500, 337, 'GÖBEK TAŞI')}
     ${many(4, (i) => { const [x, y] = [[110, 110], [890, 110], [110, 530], [890, 530]][i]; return `${pool('g1', x, y, 130)}<circle cx="${x}" cy="${y}" r="42" fill="#cfc9b5" stroke="#2a302d" stroke-width="5"/><circle cx="${x}" cy="${y}" r="29" fill="${i === 3 ? '#e0b94f' : '#3e918a'}"/>`; })}${label(890, 594, 'PAKTOLOS KURNASI')}
     ${many(6, (i) => { const x = [230, 770][i % 2], y = 150 + Math.floor(i / 2) * 170; return `<circle cx="${x}" cy="${y}" r="24" fill="#8f8a78" stroke="#2a302d" stroke-width="5"/><circle cx="${x}" cy="${y}" r="13" fill="#a9a490"/>`; })}
@@ -70,4 +72,10 @@ export const MAPS = {
     ${many(6, (i) => `<rect x="140" y="${84 + i * 78}" width="52" height="68" fill="#75847f" stroke="#1c100b" stroke-width="4"/><path d="M150 ${108 + i * 78}h32M150 ${130 + i * 78}h32" stroke="#4d5a56" stroke-width="4"/>`)}${label(214, 316, '700 M.Ö. – BUGÜN', 90)}
     ${many(22, (i) => `<ellipse cx="${800 + ((i * 29) % 66)}" cy="${420 + ((i * 47) % 140)}" rx="11" ry="8" fill="#e0b040" stroke="#7b5313" stroke-width="2"/>`)}
     ${pool('g2', 500, 470, 260, 90)}<rect x="440" y="560" width="120" height="26" fill="#1c100b"/>${label(500, 548, 'GİRİŞ')}`,
+};
+
+// Haritada tıklanabilen yerler: [başlık, alt başlık, açıklama]
+export const SPOTS = {
+  sahne: ['Sahne', 'Salonun en parlak yeri', 'Şarkı bitse de ışığı sönmez. Buraya çıkan herkes biraz daha uzun görünür.'],
+  masa: ['Masa 13', 'Sizin masanız', 'Rezervasyonu kimin yaptırdığı belli değil. Kartta yine de adınız yazıyor.'],
 };

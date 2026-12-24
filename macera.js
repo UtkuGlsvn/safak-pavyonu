@@ -3,14 +3,14 @@
 export const BEATS = {
   salon: {
     pool: [
-      { who: 'Garson Şükrü', text: 'Garson Şükrü hesabı masaya bırakıyor ve kalem uzatıyor. "İmza yeterli efendim. İsim gerekmez, zaten birazdan unutursunuz."', opts: [
+      { who: 'Şef Garson Şükrü', text: 'Şükrü hesabı masaya bırakıyor ve kalem uzatıyor. "İmza yeterli efendim. İsim gerekmez, zaten birazdan unutursunuz."', opts: [
         ['kafa', 'Hesabı satır satır oku', '{A} kuver ücretinin iki kez yazıldığını buluyor. Şükrü ağlamaklı oluyor: "Otuz yıldır bunu fark eden ilk müşterisiniz."', 'Satırlar okudukça çoğalıyor. En sonda "okuma bedeli" yazıyor.'],
         ['racon', 'Hesabı yan masaya gönder', 'Yan masadaki ölü adam hesabı alıp içini çekiyor. "Bizde misafirden alınmaz," diyor.', 'Yan masa hesabı geri yolluyor. Üstüne kendi hesabını da eklemiş.'],
         ['bilek', 'Kâğıdı yut', '{A} hesabı çiğneyip yutuyor. Tadı eski bir bayram sabahı gibi. Hukuken ortada belge kalmıyor.', 'Kâğıt boğazda takılıyor ve içeriden yüksek sesle toplamı okuyor.'] ] },
-      { who: 'Fedai Tuncay', text: 'İki fedai kulis perdesinin önünü kapatıyor. İkisinin de adı Tuncay. Biri "Geçemezsiniz," diyor, öteki bir saniye sonra "...emezsiniz."', opts: [
+      { who: 'Fedai Tuncay', text: 'İki fedai kulis perdesinin önünü kapatıyor. Tuncay "Geçemezsiniz," diyor, Haydar da bir saniye sonra "...emezsiniz."', opts: [
         ['racon', 'Tuncay\'ın şiirini öv', 'Tuncay kızarıyor, ceketinden kırk sayfa çıkarıyor. Siz üçüncü kıtada kapıdan süzülüyorsunuz.', 'Tuncay şiirini okuyor. Şiir çok uzun ve {A} için yazılmış bir ağıt.'],
-        ['bilek', 'İki Tuncay\'ı tokuştur', 'Tok bir ses çıkıyor. İkisi de aynı anda "Pardon," deyip birbirinden özür dilemeye başlıyor.', 'Tuncaylar beton gibi. {A} ise değil.'],
-        ['kafa', '"Diğer Tuncay sizi çağırıyor" de', 'Tuncay, Tuncay\'ı aramaya gidiyor. Tuncay da Tuncay\'ı. Bu gece bir daha görünmüyorlar.', 'Diğer Tuncay zaten arkanızdaymış. "...çağırmadım."'] ] },
+        ['bilek', 'Tuncay\'la Haydar\'ı tokuştur', 'Tok bir ses çıkıyor. İkisi de aynı anda "Pardon," deyip birbirinden özür dilemeye başlıyor.', 'Fedailer beton gibi. {A} ise değil.'],
+        ['kafa', '"Haydar sizi çağırıyor" de', 'Tuncay, Haydar\'ı aramaya gidiyor. Haydar da Tuncay\'ı. Bu gece bir daha görünmüyorlar.', 'Haydar zaten arkanızdaymış. "...çağırmadım."'] ] },
       { who: null, text: 'Orkestra birden Misket\'e giriyor. Salondaki ölüler ayağa kalkıp halka oluyor ve sizi ortaya itiyorlar. Oynamayanın adı listeye yazılıyormuş.', opts: [
         ['bilek', 'Ortaya çık ve döktür', '{A} öyle bir oynuyor ki yerdeki halı bile tempo tutuyor. Ölüler yolu alkışla açıyor.', 'Diz çıtlıyor. Orkestra bu sesi beğenip şarkıya ekliyor.'],
         ['yurek', 'Halkadaki yaşlı kadının elini tut', 'Kadın gülümsüyor. "Oğlum da böyle sıkı tutardı," diyor ve kulağa kulisin yolunu fısıldıyor.', 'Kadının eli buz gibi ve bırakmıyor. Şarkı çok, çok uzun sürüyor.'],
@@ -39,7 +39,7 @@ export const BEATS = {
         ['bilek', 'Elbiseyle dans et', 'Bir vals, bir çiftetelli. Elbise reverans yapıp askısına dönüyor, cebinden bir şeker düşüyor.', 'Elbise yönetmeyi seviyor. {A} üç kez duvara tosluyor.'],
         ['racon', '"Bu gece sıra sizde değil, hanımefendi" de', 'Elbise kollarını kavuşturuyor, düşünüyor ve asilce geri çekiliyor.', 'Elbise tokat atıyor. Payetli tokat daha çok acıtıyor.'],
         ['yurek', 'Kime ait olduğunu sor', 'Yakasında bir etiket: "Son gecem için." Elbise kısa bir an sarılıyor, sonra sessizce yer açıyor.', 'Elbise sorunun cevabını gösteriyor. Görmemek daha iyiydi.'] ] },
-      { who: 'Zerrin', text: 'Zerrin ruju bırakıp aynadan size bakıyor. "Bana komik bir şey anlatın," diyor. "Babam çok güldüğümü söylerdi. Nasıl bir şeydi, unuttum."', opts: [
+      { who: 'Zerrin', text: 'Zerrin ruju bırakıp aynadan size bakıyor. "Bana komik bir şey anlatın," diyor. "Annem çok güldüğümü söylerdi. Nasıl bir şeydi, unuttum."', opts: [
         ['racon', 'En kötü fıkranı anlat', 'Fıkra berbat. Zerrin önce boş boş bakıyor, sonra burnundan bir ses çıkıyor ve kahkahaya dönüşüyor. Aynadaki altın yüz çatlıyor.', 'Fıkranın sonunu unutuyorsun. Zerrin de. İkiniz de öylece bakışıyorsunuz.'],
         ['yurek', 'Kendi en utanç verici anını anlat', '"Bunu bana niye anlattınız?" diye soruyor, gülerek ağlıyor. "Gülün diye." Altın yanağı bir an pembeleşiyor.', 'Anlatırken o anın kendisi de geliyor, kapıyı çalıp yanınıza oturuyor.'],
         ['bilek', 'Sandalyeden düşme numarası yap', 'Kusursuz bir düşüş. Zerrin alkışlıyor, "Bir daha!" diyor. Beş kez düşüyorsun.', 'Numara değilmiş. Gerçekten düştün.'] ] },
@@ -48,7 +48,7 @@ export const BEATS = {
         ['kafa', 'Planı gözden geçir', 'Planda tek hata var: Çıkış yanlış duvarda. Sibel seni alnından öpüyor ve geçidi beraber açıyorsunuz.', 'Planı düzeltiyorsun. Artık çok daha düzgün bir şekilde imkânsız.'],
         ['yurek', 'Onu biraz dinlenmeye ikna et', 'Sibel ilk kez oturuyor. "Belki de kaçmam değil, kapatmam lazım burayı," diyor. Sizinle aynı taraftaymış.', '"Dinlenince hatırlıyorum," diyor. Bir an sizin de neyi unuttuğunuz geliyor aklınıza.'] ] },
     ],
-    key: { item: 'saz', who: 'Zerrin', text: 'Köşede Gordion kamışından yapılmış bir saz duruyor. Kimse dokunmadan titriyor ve fısıldıyor: "...kulakları..." Zerrin başını çeviriyor. "Onu alırsanız babam duyar. Ama belki de duymalı."', opts: [
+    key: { item: 'saz', who: 'Zerrin', text: 'Köşede Gordion kamışından yapılmış bir saz duruyor. Kimse dokunmadan titriyor ve fısıldıyor: "...kulakları..." Zerrin başını çeviriyor. "Onu alırsanız annem duyar. Ama belki de duymalı."', opts: [
       ['yurek', 'Saza kulak ver, sonra kucağına al', 'Saz, küçük bir hayvan gibi kucağa yerleşiyor. Artık sizinle gelmek istiyor.', 'Saz bütün fısıltıları aynı anda söylüyor. Kulaklar çınlıyor ve teller kıpırdamıyor.'],
       ['racon', 'Zerrin\'den izin iste', '"İlk kez biri izin istiyor," diyor Zerrin ve sazı kendi elleriyle veriyor.', 'Zerrin cevap verecekken sahne zili çalıyor. "Dört dakika," diyor yine, gözleri boş.'],
       ['bilek', 'Sazı kap, koş', '{A} sazı kapıp perdenin arkasına dalıyor. Arkadan bir tel sesi: "Oh be."', 'Saz göründüğünden 2.700 yıl daha ağır.'] ] },
@@ -73,7 +73,7 @@ export const BEATS = {
         ['racon', 'Hırlayan rafla pazarlık et', 'Raf bir düğme karşılığında susuyor. Nergis: "Ben üç yıldır rica ediyordum!"', 'Raf düğmeyi alıyor. Sonra gömleği.'] ] },
     ],
     key: { item: 'kulak', who: 'Berber İhsan', text: 'Berber İhsan dudağındaki ipliği gösteriyor. Ucu, en dipteki altın düğmeli küçük bir çocuk paltosuna bağlı. Bir sır taşıyor ve sır onu içeriden kemiriyor.', opts: [
-      ['yurek', 'İpliği yavaşça sök', '"KULAKLARI!" diye haykırıyor berber. "Mithat Bey\'in KULAKLARI EŞEK KULAĞI! OH! OH BE!" Sonra çay istiyor.', 'İplik geriliyor, İhsan\'ın gözünden yaş geliyor. Elini itiyor: Böyle değil.'],
+      ['yurek', 'İpliği yavaşça sök', '"KULAKLARI!" diye haykırıyor berber. "Nazmiye Hanım\'ın KULAKLARI EŞEK KULAĞI! OH! OH BE!" Sonra çay istiyor.', 'İplik geriliyor, İhsan\'ın gözünden yaş geliyor. Elini itiyor: Böyle değil.'],
       ['kafa', 'Sırrı yazdır', 'Kâğıda bir fötr çiziyor. Altına iki uzun kulak. Sonra kâğıdı öpüp size veriyor.', 'Yazdığı her harf mürekkep olup kâğıttan kaçıyor.'],
       ['racon', '"Kimseye söylemem" diye söz ver', 'İhsan inanıyor ve ipi kendi çözüyor. Sır tek nefeste çıkıyor: Patron\'un kulakları eşek kulağı. "Ama siz söyleyin," diye ekliyor. "Lütfen."', 'İhsan başını iki yana sallıyor. Bu sözü daha önce de duymuş.'] ] },
   },
@@ -101,7 +101,7 @@ export const BEATS = {
     pool: [
       { who: 'Neon Eşek', text: 'Neon tabeladan kopan eşek asfaltta kıvılcım saçarak dörtnala geliyor. "BUYRUN ABİ," diye anırıyor, "AİLE YERİMİZ VAR!"', opts: [
         ['bilek', 'Fişini çek', 'Kuyruğunun ucunda gerçekten bir fiş varmış! Eşek sönüyor ve "Ayıp ettin," diyerek kaldırıma oturuyor.', '220 volt. {A} bir süre "ALTIN KULAK" diye yanıp sönüyor.'],
-        ['racon', '"Yer ayırttık, sonra geliriz" de', 'Eşek kulaklarını dikiyor. "Hangi isme?" "Mithat Bey." Eşek selam verip yol açıyor.', '"Rezervasyon listesinde yoksunuz," diyor eşek ve tamponu ısırıyor.'],
+        ['racon', '"Yer ayırttık, sonra geliriz" de', 'Eşek kulaklarını dikiyor. "Hangi isme?" "Nazmiye Hanım." Eşek selam verip yol açıyor.', '"Rezervasyon listesinde yoksunuz," diyor eşek ve tamponu ısırıyor.'],
         ['yurek', 'Burnunu okşa', 'Cızırtı mırıltıya dönüyor. Meğer tabelada kırk yıldır kimse onu sevmemiş. Dolmuşun yanında koşmaya başlıyor.', 'Sıcak. Çok sıcak. Ama değdi mi? Biraz.'] ] },
       { who: 'Şoförsüz Ses', text: 'Boş şoför koltuğundan bir ses homurdanıyor: "Ücretleri alalım. Bu hatta para geçmez, bir pişmanlık uzatın. Üstü kalırsa veririz."', opts: [
         ['yurek', 'Gerçek bir pişmanlığını söyle', 'Ses uzun süre susuyor. "Üstü var bunun," diyor ve sana küçük, ılık bir teselli uzatıyor.', 'Söyledikçe ağırlaşıyor. Dolmuş lastiğe kadar çöküyor.'],
@@ -112,34 +112,34 @@ export const BEATS = {
         ['bilek', 'Kornaya abanıp gaza bas', 'Kuğular şaşkınlıktan uçuyor. Taştan yapıldıklarını unutmuşlardı, şimdi çok mutlular.', 'Kuğular da korna çalıyor. Daha yüksek.'],
         ['yurek', 'İnip yolu onlara ver', 'Yavruları varmış, arkadan geliyorlarmış. Hepsi geçince ışık utanıp yeşile dönüyor.', 'Kuğular geçiyor. Sonra bir daha. Dört yüz kuğu sayıyorsun.'] ] },
     ],
-    key: { item: 'yolcu', who: 'Şoförsüz Ses', text: 'Tenha bir durakta yaşlı bir yolcu biniyor. Üstünde kral pelerini gibi eski bir battaniye var. "Ben onun babasıyım," diyor. "Gordios. O düğümü ben attım. Oğlum vedalaşmayı benden öğrenemedi."', opts: [
+    key: { item: 'yolcu', who: 'Şoförsüz Ses', text: 'Tenha bir durakta yaşlı bir yolcu biniyor. Üstünde kral pelerini gibi eski bir battaniye var. "Ben onun babasıyım," diyor. "Gordios. O düğümü ben attım. Kızım vedalaşmayı benden öğrenemedi."', opts: [
       ['yurek', 'Yanına otur, dinle', 'Gordios sabaha kadar yetecek kadar anlatıyor. İnerken elini omzuna koyuyor: "Ona sabahtan korkmamasını söyleyin."', 'Dinlerken gözün dalıyor. Uyandığında koltuk boş, battaniye ılık.'],
-      ['racon', '"Gel, oğluna kendin söyle" de', '"Ben ancak bu dolmuşa binebilirim," diyor gülerek. "Ama sözümü taşıyın." Avucuna bir ip parçası bırakıyor.', '"Müsait bir yerde," diyor kırgın bir sesle ve iniyor. Hiç durak yokken.'],
+      ['racon', '"Gel, kızına kendin söyle" de', '"Ben ancak bu dolmuşa binebilirim," diyor gülerek. "Ama sözümü taşıyın." Avucuna bir ip parçası bırakıyor.', '"Müsait bir yerde," diyor kırgın bir sesle ve iniyor. Hiç durak yokken.'],
       ['kafa', 'Düğümün sırrını sor', '"Sır yok," diyor. "Çözülmesin diye değil, birisi yardım istesin diye attım." Bunu aklınıza yazıyorsunuz.', 'Anlatıyor ama Frigce. Çok da güzel bir aksanla.'] ] },
   },
   tumulus: {
     pool: [
-      { who: 'Mithat Bey (Midas)', text: 'Mithat Bey size çay uzatıyor. Bardak altın, çay altın, buhar bile altın tozu. "Buyrun," diyor. "İçmezseniz ayıp olur. İçerseniz... o da ayrı bir ayıp."', opts: [
-        ['racon', '"Demi az olmuş" diye geri çevir', 'Mithat Bey sarsılıyor. 2.700 yıldır kimse çayına laf etmemiş. Mahcup, kalkıp yeniden demliyor. Vakit kazanıyorsunuz.', '"Az mı?" diyor ve bardağı ağzına kadar dolduruyor.'],
-        ['bilek', 'Bardağı "yanlışlıkla" devir', 'Çay masaya yayılıyor, birkaç satır siliniyor. Mithat Bey telaşla bez ararken defter açıkta kalıyor.', 'Çay eline dökülüyor. Tırnakların artık on dört ayar.'],
+      { who: 'Nazmiye Hanım (Midas)', text: 'Nazmiye Hanım size çay uzatıyor. Bardak altın, çay altın, buhar bile altın tozu. "Buyrun," diyor. "İçmezseniz ayıp olur. İçerseniz... o da ayrı bir ayıp."', opts: [
+        ['racon', '"Demi az olmuş" diye geri çevir', 'Nazmiye Hanım sarsılıyor. 2.700 yıldır kimse çayına laf etmemiş. Mahcup, kalkıp yeniden demliyor. Vakit kazanıyorsunuz.', '"Az mı?" diyor ve bardağı ağzına kadar dolduruyor.'],
+        ['bilek', 'Bardağı "yanlışlıkla" devir', 'Çay masaya yayılıyor, birkaç satır siliniyor. Nazmiye Hanım telaşla bez ararken defter açıkta kalıyor.', 'Çay eline dökülüyor. Tırnakların artık on dört ayar.'],
         ['yurek', '"Kızınız çayı nasıl içerdi?" diye sor', 'Eli havada kalıyor. "Üç şekerli," diyor. "Çok şekerdi. Hep kızardım." Bardağı yavaşça bırakıyor.', '"Bana onu sormayın," diyor. Oda bir anda soğuyor.'] ] },
-      { who: 'Mithat Bey (Midas)', text: 'Mithat Bey eldivenini parmak parmak çıkarıyor. "El sıkışalım," diyor. "Eskiden anlaşmalar böyle yapılırdı." Dokunduğu masa kenarı ağır ağır sararıyor.', opts: [
-        ['kafa', '"Bayramda dirsek selamı moda" de', 'Mithat Bey bir an düşünüyor ve dirseğini uzatıyor. Ceketli dirsek. Çok medeni bir selamlaşma.', 'Dirsek de yetiyormuş. {A} kolunda soğuk, parlak bir leke buluyor.'],
+      { who: 'Nazmiye Hanım (Midas)', text: 'Nazmiye Hanım eldivenini parmak parmak çıkarıyor. "El sıkışalım," diyor. "Eskiden anlaşmalar böyle yapılırdı." Dokunduğu masa kenarı ağır ağır sararıyor.', opts: [
+        ['kafa', '"Bayramda dirsek selamı moda" de', 'Nazmiye Hanım bir an düşünüyor ve dirseğini uzatıyor. Ceketli dirsek. Çok medeni bir selamlaşma.', 'Dirsek de yetiyormuş. {A} kolunda soğuk, parlak bir leke buluyor.'],
         ['yurek', 'Elini sık ve gözünün içine bak', 'Altın bileğe kadar geliyor, sonra duruyor. "Korkmadınız," diyor şaşkınlıkla ve elini ilk o çekiyor.', 'Altın hızlı yayılıyor. Çekmesi zor, acısı yok. Kötü olan da bu.'],
         ['bilek', 'Eldiveni geri tak', 'Yaşlı adamın eline eldivenini, bir çocuğa giydirir gibi geçiriyorsun. Ses çıkarmıyor.', 'Boğuşurken bir sandalye, bir dosya dolabı ve {A} biraz altın oluyor.'] ] },
-      { who: 'Yarı Altın Zerrin', text: 'Zerrin perdenin önünde duruyor, yarısı kımıldamıyor. Diğer yarısı fısıldıyor: "Ona kızmayın. Beni çok sevdi. Sadece... nasıl bırakılır, bilmiyor."', opts: [
-        ['yurek', 'Altın elini tut', 'Metal, avucunda çok hafif ısınıyor. "Bunu unutmuştum," diyor. Mithat Bey bakışını kaçırıyor.', 'Soğuk, elinden omzuna yürüyor. Zerrin üzülerek elini çekmeye çalışıyor ama o eli kımıldamıyor.'],
-        ['racon', 'Babasına "Kızınıza kulak verin" de', '"Kulak" sözünü duyunca Mithat Bey fötrüne sarılıyor. Zerrin yıllar sonra ilk kez kıkırdıyor.', '"Ben onu her gece dinliyorum," diyor Mithat Bey. Sahi, dinliyor. Hep aynı şarkıyı.'],
+      { who: 'Zerrin', text: 'Zerrin perdenin önünde duruyor, yarısı kımıldamıyor. Diğer yarısı fısıldıyor: "Ona kızmayın. Beni çok sevdi. Sadece... nasıl bırakılır, bilmiyor."', opts: [
+        ['yurek', 'Altın elini tut', 'Metal, avucunda çok hafif ısınıyor. "Bunu unutmuştum," diyor. Nazmiye Hanım bakışını kaçırıyor.', 'Soğuk, elinden omzuna yürüyor. Zerrin üzülerek elini çekmeye çalışıyor ama o eli kımıldamıyor.'],
+        ['racon', 'Annesine "Kızınıza kulak verin" de', '"Kulak" sözünü duyunca Nazmiye Hanım fötrüne sarılıyor. Zerrin yıllar sonra ilk kez kıkırdıyor.', '"Ben onu her gece dinliyorum," diyor Nazmiye Hanım. Sahi, dinliyor. Hep aynı şarkıyı.'],
         ['kafa', 'Şarkının son sözünü sor', '"Hiç bitmedi ki," diyor. "Hep dördüncü dakikada başa döner." Demek ki bitmesi gereken bir şarkı var.', 'Zerrin hatırlamaya çalışırken altın bir santim daha ilerliyor.'] ] },
     ],
-    key: { item: 'satir', who: 'Mithat Bey (Midas)', text: 'Dev hesap defteri açık duruyor. Bütün borçlar burada: sizinki, Şükrü\'nünki, herkesinki. İlk satır ise mürekkeple karalanmış. Mithat Bey o sayfaya hiç bakmıyor.', opts: [
+    key: { item: 'satir', who: 'Nazmiye Hanım (Midas)', text: 'Dev hesap defteri açık duruyor. Bütün borçlar burada: sizinki, Şükrü\'nünki, herkesinki. İlk satır ise mürekkeple karalanmış. Nazmiye Hanım o sayfaya hiç bakmıyor.', opts: [
       ['kafa', 'Karalamayı ışığa tut', 'Floresan titriyor ve yazı beliriyor: "Borçlu: Midas. Borç: bir veda. Vade: sabah." Altında kızının asıl adı var.', 'Karalama kımıldıyor ve başka bir sayfaya kaçıyor.'],
-      ['bilek', 'Defteri kap', '{A} defteri çekip alıyor. İlk satır: "Borçlu: Midas. Borç: bir veda." Mithat Bey uzun süre sessiz kalıyor.', 'Defter {A} kadar ağır. Çünkü {A} de içinde yazılı.'],
-      ['racon', '"Kendi borcunuzu okuyun" de', 'Mithat Bey gözlüğünü takıyor, dudakları kıpırdıyor: "Borçlu... Midas. Borç... bir veda." Gözlüğü buğulanıyor.', '"Ben alacaklıyım," diyor. Sesi pek inanmıyor.'] ] },
-    final: { who: 'Mithat Bey (Midas)', text: 'Mithat Bey kalemi size uzatıyor. "İmzalarsanız sabah olur," diyor. "Sabah olursa kızım susar." Duvardaki saat 03:33. Yelkovan titriyor. Herkes size bakıyor.', opts: [
+      ['bilek', 'Defteri kap', '{A} defteri çekip alıyor. İlk satır: "Borçlu: Midas. Borç: bir veda." Nazmiye Hanım uzun süre sessiz kalıyor.', 'Defter {A} kadar ağır. Çünkü {A} de içinde yazılı.'],
+      ['racon', '"Kendi borcunuzu okuyun" de', 'Nazmiye Hanım gözlüğünü takıyor, dudakları kıpırdıyor: "Borçlu... Midas. Borç... bir veda." Gözlüğü buğulanıyor.', '"Ben alacaklıyım," diyor. Sesi pek inanmıyor.'] ] },
+    final: { who: 'Nazmiye Hanım (Midas)', text: 'Nazmiye Hanım kalemi size uzatıyor. "İmzalarsanız sabah olur," diyor. "Sabah olursa kızım susar." Duvardaki saat 03:33. Yelkovan titriyor. Herkes size bakıyor.', opts: [
       { stat: 'yurek', label: 'Zerrin\'i suyla yıka, sazı çal, ilk satırı oku', need: ['su', 'saz', 'satir'], bonus: 2, end: 'sabah', good: 'Su altına değiyor. Saz son kıtayı çalıyor. {A} ilk satırı okuyor ve Midas, 2.700 yıl sonra, fısıldıyor: "Güle güle, kızım."', bad: 'Sesler birbirine karışıyor. Midas elini kulaklarına kapatıyor: "Daha değil! Lütfen, daha değil!"' },
       { stat: 'racon', label: 'Sazı çal, sırrı bütün Ankara\'ya duyur', need: ['saz', 'kulak'], bonus: 1, end: 'ifsa', good: 'Saz haykırıyor: "MİDAS\'IN KULAKLARI EŞEK KULAĞI!" Fötr düşüyor. Kulaklar fırlıyor. Çıt yok. Sonra Zerrin gülmeye başlıyor.', bad: 'Saz tam söyleyecekken teli kopuyor. "Midas\'ın ku..." Salon merakla bekliyor. Kuzu mu? Kuşu mu?' },
-      { stat: 'racon', label: 'Midas\'ı vedaya ikna et', need: [], perItem: true, end: 'kapi', good: 'Mithat Bey uzun uzun kızına bakıyor. "Bu geceyi değil," diyor, "ama sizi bırakabilirim." Ve kapıyı kendi elleriyle açıyor.', bad: '"Hangi baba?" diye soruyor yeniden. Kimsenin cevabı yok.' },
+      { stat: 'racon', label: 'Midas\'ı vedaya ikna et', need: [], perItem: true, end: 'kapi', good: 'Nazmiye Hanım uzun uzun kızına bakıyor. "Bu geceyi değil," diyor, "ama sizi bırakabilirim." Ve kapıyı kendi elleriyle açıyor.', bad: '"Hangi anne?" diye soruyor yeniden. Kimsenin cevabı yok.' },
       { stat: null, label: 'Borcu sen üstlen', need: [], end: 'patron' },
     ] },
   },
@@ -154,10 +154,10 @@ export const ITEMS = {
 };
 
 export const ENDINGS = {
-  sabah: { title: 'Sabah', text: 'Zerrin son türküsünü bu kez sonuna kadar söylüyor. Işık perdeden içeri girdiğinde sahnede yalnızca bir çift küçük ayakkabı kalıyor. Mithat Bey fötrünü çıkarıyor, kimse gülmüyor. Dışarıda Ankara ayazı, simitçi ve 03:34 var. Bütün anılar sahiplerine dönüyor.' },
-  ifsa: { title: 'Eşek Kulaklı Patron', text: 'Önce Zerrin gülüyor, sonra ölüler, sonra Tuncaylar, bir saniye geç. En son Mithat Bey gülüyor ve kahkahası duvarları çatlatıyor. Pavyon kahkahayla çöküyor. Sokağa çıktığınızda enkazın üstünde altın bir heykel duruyor, gülümsüyor. Herkese birer anı geri dönüyor.' },
-  kapi: { title: 'Açık Kapı', text: 'Kapı gerçekten sokağa açılıyor. Arkanızda şarkı yine baştan başlıyor. Mithat Bey eşikte duruyor, elinde şapkası. "Belki yarın gece," diyor. Kaybettikleriniz içeride kaldı, ama siz dışarıdasınız. Bazen bu da yeter.' },
-  patron: { title: 'Yeni Patron', text: 'Kalem elinizde ağırlaşıyor. Mithat Bey kızının elini tutup kapıdan çıkıyor, bir daha dönüp bakmıyor. Fötr başınıza tam oturuyor. Kulaklarınız hafifçe kaşınıyor. Şükrü eğiliyor: "On üç numaraya yeni müşteri geldi efendim."' },
+  sabah: { title: 'Sabah', text: 'Zerrin son türküsünü bu kez sonuna kadar söylüyor. Işık perdeden içeri girdiğinde sahnede yalnızca bir çift küçük ayakkabı kalıyor. Nazmiye Hanım fötrünü çıkarıyor, kimse gülmüyor. Dışarıda Ankara ayazı, simitçi ve 03:34 var. Bütün anılar sahiplerine dönüyor.' },
+  ifsa: { title: 'Eşek Kulaklı Patron', text: 'Önce Zerrin gülüyor, sonra ölüler, sonra fedailer, Haydar bir saniye geç. En son Nazmiye Hanım gülüyor ve kahkahası duvarları çatlatıyor. Pavyon kahkahayla çöküyor. Sokağa çıktığınızda enkazın üstünde altın bir heykel duruyor, gülümsüyor. Herkese birer anı geri dönüyor.' },
+  kapi: { title: 'Açık Kapı', text: 'Kapı gerçekten sokağa açılıyor. Arkanızda şarkı yine baştan başlıyor. Nazmiye Hanım eşikte duruyor, elinde şapkası. "Belki yarın gece," diyor. Kaybettikleriniz içeride kaldı, ama siz dışarıdasınız. Bazen bu da yeter.' },
+  patron: { title: 'Yeni Patron', text: 'Kalem elinizde ağırlaşıyor. Nazmiye Hanım kızının elini tutup kapıdan çıkıyor, bir daha dönüp bakmıyor. Fötr başınıza tam oturuyor. Kulaklarınız hafifçe kaşınıyor. Şükrü eğiliyor: "On üç numaraya yeni müşteri geldi efendim."' },
   basa: { title: 'Yine 03:33', text: 'Şafak bir an görünüyor, sonra gece onu geri yutuyor. Aynı anda uyanıyorsunuz. On üç numaralı masadasınız, önünüzde kimsenin söylemediği bir meyve tabağı var. Garson gülümsüyor: "Tekrar hoş geldiniz efendim."' },
   personel: { title: 'Yaka Kartı', text: 'Son anı da gidince içinizde hafif, ferah bir boşluk oluyor. Garson nazikçe yakanıza bir kart iliştiriyor. Üstündeki isim güzel bir isim. Sizin olmalı. Kapıdan yeni müşteriler giriyor ve siz, neden olduğunu bilmeden, onlara gülümsüyorsunuz.' },
 };
@@ -199,6 +199,13 @@ export const LINES = {
   assolist: { hi: 'Işığı bana çevirin, gerisi kolay.', win: ['Alkış! Kendime de, sana da.', 'İşte sahne diye buna derim.'], lose: ['Kirpiğim düştü, moralim düşmedi.', 'Şov devam eder canım.'], chat: ['Bu akustikle ağlanır da şarkı söylenmez.', 'Afişte adım üstteydi. Bilin istedim.', 'Bir kadeh su, limonlu, dramatik.'] },
   falci: { hi: 'Geleceğinizi gördüm. Neyse, siz oturun.', win: ['Fincanda çıkmıştı bu.', 'Üç vakit demiştim, bir vakitte oldu.'], lose: ['Bunu da görmüştüm. Söyleyemedim.', 'Telve dibe çöktü canım.'], chat: ['Bir yol görüyorum. Dolmuş yolu.', 'İçiniz kabarmış. Karpuzdandır.', 'Dikkat edin, birinin şapkası çok şey saklıyor.'] },
   klavyeci: { hi: 'Akort yaptım. Yani denedim.', win: ['Buna riff yazarım!', 'Tellerim diken diken oldu!'], lose: ['Yanlış nota yoktur abi, caz vardır.', 'Tel koptu, ruh kopmasın.'], chat: ['Sessizlik de bir ritimdir. Kötü bir ritim.', 'Şu saz bana baktı. Yemin ederim.', 'Misket çalayım mı? Çalmayayım mı? Çalıyorum.'] },
+  utku: { hi: 'Bende çalışıyordu. Hadi bakalım.', win: ['İlk denemede çalıştı. Bu beni korkutuyor.', 'Dokunmayın, çalışıyor!'], lose: ['Bu bir hata değil, özellik.', 'Geri alıyorum. Geri alınmıyor.'], chat: ['Şu saati kapatıp açsak mı?', 'Cuma akşamı buraya gelmek de cuma akşamı canlıya çıkmak gibi.', 'Bu mekânın bir test ortamı yok mu?'] },
+  mert: { hi: 'Piyasa bu gece bizden yana. Bence.', win: ['Tavan yaptık!', 'Demiştim, dipten girdik.'], lose: ['Panik yok, bu bir düzeltme.', 'Uzun vadede kârdayız. Çok uzun vadede.'], chat: ['Babam ararsa buradayım demeyin.', 'Karpuz tabağına yatırım yapılır mı? Buradaki fiyatla yapılır.', 'Eskiden bu masada para saçardım. Şimdi yerdekilere bakıyorum.'] },
+  gorkem: { hi: 'İç mekân, gece, pavyon. Biz gireriz.', win: ['İşte bunu yazarım!', 'Kimse inanmaz ama jeneriğe koyarım.'], lose: ['Bu sahne kesilir zaten.', 'Dramatik yapı için gerekliydi.'], chat: ['Bir peçete daha alabilir miyim? İkinci perde bitmedi.', 'Yapımcı aradı. Para yokmuş ama yeni iş varmış.', 'Annem sorarsa paramı aldım.'] },
+  alpay: { hi: 'Binin, bu sefer ücret benden. Yani patrondan.', win: ['Tek seferde indirdik!', 'Yol açık, bas gitsin!'], lose: ['Stop ettik. Bir iteleyin.', 'Bu dolmuş benimken böyle yapmazdı.'], chat: ['Şu şarkıyı bir daha çalsalar... Yok, çalmasınlar.', 'Herkes evine gidince sokak çok uzun oluyor.', 'Assolist bana "Dolmuşçu Bey" derdi. Yine de derdi.'] },
+  enes: { hi: 'Burada görevli olarak bulunuyorum. Dört yıldır.', win: ['Kayıtlara geçti!', 'Kurallara uygun bir mucize.'], lose: ['Bunu rapora yazmayacağım.', 'Ceza kesmem gerekirdi. Kesmedim.'], chat: ['Bu ikramın fişi var mı? Merakımdan soruyorum.', 'Raporu yarın veririm. Yarın dedim, hangi yarın demedim.', 'Evde ses yok. Burada en azından bas var.'] },
+  onur: { hi: 'Selamünaleyküm! Leblebi getirdim, herkese yeter.', win: ['Hesaplamıştım! Neyi hesapladığımı unuttum ama!', 'Oldu mu? Ben mi yaptım? Anneme söyleyeyim!'], lose: ['Projeyi ters tutmuşum.', 'Teoride olmuştu bu.'], chat: ['Garson bey ikram dedi, ne iyi insan!', 'Düğüne hepiniz davetlisiniz. Gelin gelince tarihi söylerim.', 'Çorum\'da olsa bu masaya leblebi bedava gelirdi.'] },
+  emirhan: { hi: 'Hoş geldiniz, ne alır... Pardon, ben de geliyorum.', win: ['Derlendi! Yani oldu!', 'Bunu özgeçmişime yazıyorum.'], lose: ['Tepsiyi düşürmedim, o da bir şey.', 'Olumsuz dönüş aldık. Alışkınım.'], chat: ['Junior arıyorlar, beş yıl deneyim istiyorlar. Garsonlukta beş gün yetti.', 'Annem ararsa toplantıdayım.', 'Adisyonu ben yazsaydım hatasız olurdu. O yüzden bana yazdırmıyorlar.'] },
   zumrut: { hi: 'Anlat canım, dinliyorum. Ama yürürken anlat.', win: ['Sende iş varmış canım.', 'Ben sana inanmıştım zaten.'], lose: ['Üzülme, daha kötülerini masamda ağırladım.', 'Gel, yaslan şöyle.'], chat: ['Herkes derdini anlatır, kimse adımı sormaz.', 'Vişne suyu alır mısın? Şarap de, bozma.', 'Patron güldüğünde değil, sustuğunda kork.'] },
   gulseren: { hi: 'Hesabı ben tutarım, siz canınızı tutun.', win: ['Artı hanesine yazdım.', 'Bak bu kâr işte.'], lose: ['Zarar yazdım ama kalemi bastırmadım.', 'Amortismandan düşeriz evladım.'], chat: ['Otuz yıldır kasadayım, bir gün denk gelmedi.', 'Kimse bana veresiye hayat vermedi.', 'Üşüdüysen şal var. Leoparlı ama sıcak.'] },
   sibel: { hi: 'Topuklularım hazır. İkisi de.', win: ['Oley! Zilleri takıyorum!', 'İşte bu, kıvırdık!'], lose: ['Düştüysek figürdü o.', 'Hadi kalk, müzik bitmedi.'], chat: ['Kapı kilitliyse sorun kapının.', 'Yirmi yıldır dans ediyorum, bir kere de ben oturayım.', 'Şu perdeyi devirsem mi?'] },

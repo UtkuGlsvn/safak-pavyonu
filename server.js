@@ -32,11 +32,14 @@ const own = (o, k) => (typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : und
 const members = (room) => [room.gm, ...room.players].filter((m) => m.token);
 
 /* ---------- kayıt ---------- */
+// Eski kayıtlardaki adlar güncel adlara çevrilir.
+const RENAMED = { 'Garson Şükrü': 'Şef Garson Şükrü', 'Badigart Tuncay': 'Fedai Tuncay', 'Fedai Diğer Tuncay': 'Fedai Haydar', 'Yarı Altın Zerrin': 'Zerrin', 'Mithat Bey (Midas)': 'Nazmiye Hanım (Midas)' };
 function load() {
   let raw;
   try { raw = fs.readFileSync(DATA, 'utf8'); } catch { return; }
   for (const room of JSON.parse(raw)) {
     if (expired(room)) continue;
+    for (const c of Object.values(room.casts).flat()) c.name = RENAMED[c.name] ?? c.name;
     rooms.set(room.code, room);
     for (const m of members(room)) sessions.set(m.token, { code: room.code, id: m.id });
   }
@@ -285,6 +288,8 @@ const gmMoves = {
     const name = clean(a.name, 32), list = room.casts[room.scene];
     need(name, 'Bir ad yaz.');
     need(list.length < 24, 'Sahne doldu.');
+    const same = (n) => n?.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr');
+    need(!list.some((c) => same(c.name)) && !room.players.some((p) => same(p.char?.name)), 'Bu adda biri zaten var. Başka bir ad ver.');
     list.push({ id: uid(), name, x: 500, y: 300, can: 4, foe: !!a.foe, hidden: true });
   },
   toggle(room, _, a) { const c = castOf(room, a.id); c.hidden = !c.hidden; },

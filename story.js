@@ -2,7 +2,7 @@
 export const INTRO = 'Ulus\'ta, Çankırı Caddesi\'nin haritalarda görünmeyen bir girintisinde Altın Kulak Pavyonu var. Girmesi bedava. Duvardaki saat 03:33\'ü gösteriyor ve sizden önce gelenler de aynı saati görmüş.';
 
 export const SECRET = [
-  'Patron Mithat Bey, aslında Kral Midas. Gordion\'dan Ulus\'a 2.700 yılda ancak taşınabildi. Fötrünü asla çıkarmaz, çünkü altında eşek kulakları var.',
+  'Patron Nazmiye Hanım, efsanedeki Midas\'ın ta kendisi. Tarihçiler onu hep "kral" diye yazdı, o da düzeltmeye üşendi. Gordion\'dan Ulus\'a 2.700 yılda ancak taşınabildi. Fötrünü asla çıkarmaz, çünkü altında eşek kulakları var.',
   'Assolist Zerrin onun kızı. Midas ona sarıldı ve onu altına çevirdi. Yalnızca 03:33\'te, sahnede canlanabiliyor. Midas bu yüzden geceyi durdurdu.',
   'Durmuş gecenin yakıtı müşterilerin anıları. Hesap denen şey bu. Midas kötü olduğu için değil, vedalaşamadığı için canavar.',
   'Midas\'ı çözen üç şey var: sırrını söyleyen SAZ, altını yıkayan SU ve defterin İLK SATIRI. Bir tanesi yeter, üçü birden en iyi sonu açar.',
@@ -27,9 +27,9 @@ export const SCENES = [
       { id: 'hesap', title: 'Hesabın arkası', text: 'Kâğıdın arkasında eski bir yazı: "Asıl borçlu ilk satırdadır."' },
     ],
     cast: [
-      { name: 'Garson Şükrü', x: 610, y: 340, can: 3, voice: 'Aşırı kibar. Her cümlesini "efendim" ile bitirir, neden olduğunu bilmez.' },
+      { name: 'Şef Garson Şükrü', x: 610, y: 340, can: 3, voice: 'Aşırı kibar. Her cümlesini "efendim" ile bitirir, neden olduğunu bilmez.' },
       { name: 'Fedai Tuncay', x: 850, y: 300, can: 4, foe: true, voice: 'İki kelimelik cümleler. Gizlice şiir yazıyor.' },
-      { name: 'Fedai Diğer Tuncay', x: 850, y: 420, can: 4, foe: true, voice: 'Tuncay\'ın söylediğini bir saniye geç tekrarlar.' },
+      { name: 'Fedai Haydar', x: 850, y: 420, can: 4, foe: true, voice: 'Tuncay\'ın söylediğini bir saniye geç tekrarlar.' },
       { name: 'Zümrüt', type: 'zumrut', x: 400, y: 200, can: 4, voice: 'Alçak sesle, "canım" diyerek konuşur. Herkesin sırrını bilir, kendi adını kimse sormaz.' },
       { name: 'Gülseren Abla', type: 'gulseren', x: 190, y: 330, can: 4, voice: 'Her şeyi kâr zarar diliyle anlatır. Patron\'dan korkmayan tek kişi.' },
       { name: 'Sibel', type: 'sibel', x: 620, y: 95, can: 4, voice: 'Kahkahayla başlar, kaçış planıyla bitirir.' },
@@ -39,13 +39,13 @@ export const SCENES = [
     id: 'kulis', title: 'Zerrin\'in Aynası', place: 'Kulis', tone: 'Hüzün, altında ürperti',
     read: 'Kuliste pudra, sigara ve çok eski toprak kokuyor. Aynanın çevresinde otuz üç ampul var, biri yanmıyor. Zerrin sırtı size dönük oturuyor ve ruj sürüyor. Aynadaki yansıması ise kıpırdamıyor; altından yapılmış, gözleri açık. "Sahneye dört dakika var," diyor. "Hep dört dakika var. Siz bu gece mi geldiniz, yoksa ben sizi unuttum mu?"',
     secrets: [
-      'Zerrin her şeyi biliyor. Babasını seviyor, ama artık sabahı görmek istiyor.',
+      'Zerrin her şeyi biliyor. Annesini seviyor, ama artık sabahı görmek istiyor.',
       'Ona şefkat gösterene kendi adını soruyor. Asıl adını unutmuş. Bu ad defterin ilk satırında yazıyor.',
       'Ona dokunan eldivensiz biri Yürek atar. Eyvah olursa bir parmağı altın olur: güzel, değerli ve hissiz.',
     ],
     tests: [
       ['Yürek', 'Zerrin\'in şarkısını sonuna kadar dinle', 'Midas\'ın ona sarıldığı anı görürler. Bedelli olursa Hesap 1 artar.'],
-      ['Racon', 'Ona gerçeği sor', '"Babam şapkasını hiç çıkarmaz. Berbere sorun." der.'],
+      ['Racon', 'Ona gerçeği sor', '"Annem şapkasını hiç çıkarmaz. Berbere sorun." der.'],
       ['Kafa', 'Aynayı kurcala', 'Yanmayan ampulün arkasında vestiyer anahtarı vardır.'],
     ],
     clues: [
@@ -71,7 +71,7 @@ export const SCENES = [
       ['Bilek', 'Aç Palto\'dan kurtul', 'Kollarını iliklerler. Eyvah olursa palto birini giyer.'],
     ],
     clues: [
-      { id: 'kulak', title: 'Berberin sırrı', text: 'Mithat Bey\'in şapkasının altında eşek kulakları var. Saz bunu bütün salona söylerse büyüsü çatlar.' },
+      { id: 'kulak', title: 'Berberin sırrı', text: 'Nazmiye Hanım\'ın şapkasının altında eşek kulakları var. Saz bunu bütün salona söylerse büyüsü çatlar.' },
       { id: 'palto', title: 'Çok küçük bir palto', text: 'En dipte, altın düğmeli bir çocuk paltosu asılı. Etiketi: "Kızım. Satılık değil."' },
     ],
     cast: [
@@ -126,7 +126,7 @@ export const SCENES = [
   },
   {
     id: 'tumulus', title: 'Son Hesap', place: 'Muhasebe, tümülüsün kalbi', tone: 'Trajedi. Şakayı yavaşça bırak',
-    read: 'Mezar odası bir muhasebe bürosu. Ahşap kütüklerin arasında çelik dolaplar, floresan bir lamba ve 2.700 yıllık bir çay lekesi var. Mithat Bey masanın arkasında oturuyor. Eldivenli elleri kocaman bir defterin üstünde. Arkasında sahne perdesi, perdenin önünde yarısı altın olmuş Zerrin duruyor. "Hesabı kapatmaya geldiniz," diyor. "Kapatırsanız sabah olur. Sabah olursa kızım susar. Şimdi söyleyin bakalım... hangi baba bunu imzalar?"',
+    read: 'Mezar odası bir muhasebe bürosu. Ahşap kütüklerin arasında çelik dolaplar, floresan bir lamba ve 2.700 yıllık bir çay lekesi var. Nazmiye Hanım masanın arkasında oturuyor. Eldivenli elleri kocaman bir defterin üstünde. Arkasında sahne perdesi, perdenin önünde yarısı altın olmuş Zerrin duruyor. Duvardaki pirinç levhada "Kral Midas" yazıyor, ama "Kral" kelimesinin üstü çizilip yanına "Hanım" eklenmiş. "Hesabı kapatmaya geldiniz," diyor. "Kapatırsanız sabah olur. Sabah olursa kızım susar. Şimdi söyleyin bakalım... hangi anne bunu imzalar?"',
     secrets: [
       'Defterin ilk satırı: "Borçlu: Midas. Borç: bir veda." Kızının asıl adı da orada. Adı oyuncular koysun.',
       'SON 1, SABAH: Su, saz ve ilk satır bir arada. Zerrin çözülür, son türküsünü insan olarak söyler ve gün ışığında gider. Bütün anılar sahiplerine döner.',
@@ -143,8 +143,8 @@ export const SCENES = [
       { id: 'ilk', title: 'Defterin ilk satırı', text: '"Borçlu: Midas. Borç: bir veda. Vade: sabah."' },
     ],
     cast: [
-      { name: 'Mithat Bey (Midas)', x: 500, y: 215, can: 12, foe: true, voice: 'Hiç bağırmaz. Çay ikram eder. "Kızım" derken sesi çatlar.' },
-      { name: 'Yarı Altın Zerrin', x: 640, y: 150, can: 6, voice: 'Yarım cümleler kurar, diğer yarısı metal sesi.' },
+      { name: 'Nazmiye Hanım (Midas)', x: 500, y: 215, can: 12, foe: true, voice: 'Hiç bağırmaz. Çay ikram eder. "Kızım" derken sesi çatlar.' },
+      { name: 'Zerrin', x: 640, y: 150, can: 6, voice: 'Yarım cümleler kurar, diğer yarısı metal sesi.' },
     ],
   },
 ];

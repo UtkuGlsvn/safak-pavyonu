@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import { TYPES } from '../public/types.js';
+import { TYPES, STATS } from '../public/types.js';
+import { face, faceFor } from '../public/avatars.js';
+import { SCENES } from '../story.js';
+import { BEATS, LINES, PERSONAS } from '../macera.js';
+import { NIGHT, NIGHT_CAST } from '../adisyon.js';
 
 process.env.PORT = '0';
 process.env.DATA_FILE = path.join(os.tmpdir(), `altin-kulak-${process.pid}.json`);
@@ -31,6 +35,27 @@ async function table() {
   assert.equal((await post('/api/action', hero, pl.token)).status, 200);
   return { gm: gm.token, pl: pl.token, id: (await state(pl.token)).you.id };
 }
+
+test('iki farklı kişi aynı adı taşımaz, herkesin portresi ve sözü vardır', () => {
+  // Unvanlar atılır, geriye kişinin adı kalır.
+  const titles = /^(Şef Garson|Fedai|Berber|Makyöz|Müteahhit|Damat|Bağlamacı|Telve|Merhametli|Gaddar|Kaos|Ağlak) | (Hanım|Bey|Abla|Baba|Kaptan|Reis|Mehtap)$/g;
+  const bare = (n) => n.replace(/ \(.*\)$/, '').replace(titles, '');
+  const owner = new Map(), jobs = new Set();
+  const claim = (name, who) => { const k = bare(name); assert.equal(owner.get(k) ?? who, who, `${k} adı iki kişide var`); owner.set(k, who); };
+  for (const [id, t] of Object.entries(TYPES)) {
+    claim(t.name, id);
+    assert.ok(t.dert, `${id} dertsiz`);
+    assert.ok(!jobs.has(t.job), `${t.job} mesleği iki kişide var`); jobs.add(t.job);
+    assert.ok(face(id) && LINES[id].hi && LINES[id].chat.length, id);
+    assert.equal(Object.keys(STATS).reduce((n, k) => n + t.stats[k], 0), 2, `${id} dengesiz`);
+  }
+  for (const g of PERSONAS) claim(g.name, g.key);
+  for (const c of [...SCENES.flatMap((x) => x.cast), ...NIGHT_CAST]) { assert.ok(faceFor(c.name), c.name); claim(c.name, c.type ?? faceFor(c.name)); }
+  const known = new Set([...SCENES.flatMap((x) => x.cast), ...NIGHT_CAST].map((c) => c.name));
+  for (const b of [...Object.values(BEATS).flatMap((x) => [...x.pool, x.key, x.final]), ...NIGHT.pool]) if (b?.who) assert.ok(known.has(b.who), `${b.who} kadroda yok`);
+  for (const n of ['Utku', 'Mert', 'Görkem', 'Alpay', 'Enes', 'Onur', 'Emirhan']) assert.ok(owner.has(n), n);
+  assert.equal(owner.get('Nazmiye'), 'midas');
+});
 
 test('oyuncu GM sırlarını ve gizli piyonları görmez', async () => {
   const t = await table();
