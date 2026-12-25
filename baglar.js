@@ -470,3 +470,105 @@ export const LINKS = {
     ] },
   ],
 };
+
+/* ---------- ara sahneler ---------- */
+// Olaydan önce satır satır beliren kısa metinler. Önceki hamle nasıl biterse bitsin doğru kalmalı.
+export const ARA_GECE = {
+  7: [
+    "Gece ilerledikçe defterin sayfaları daha sık çevriliyor.",
+    "Kasada bir kadın aynı satırı üçüncü kez okuyor. Otuz yıldır okuduğu yazı bu.",
+    "Kalemini bırakıyor. Fişlerini topluyor. Sizin masaya doğru yürüyor.",
+  ],
+  10: [
+    "Tuncay kapıda. Cebinde bir kâğıt, dilinin ucunda bir mısra.",
+    "Salonun öbür ucunda birinin sesi yükseliyor, sonra birininki daha.",
+    "Bu işi yıllardır elleriyle yapıyor. Bu gece ilk kez başka bir yol düşünüyor.",
+  ],
+  11: [
+    "Şükrü bu sefer defteri göğsüne bastırarak geçiyor.",
+    "Kapıda Tuncay birine fazla resmî bir selam veriyor.",
+    "Orkestra bir an birbirine bakıyor. Sonra ışıklar.",
+  ],
+  12: [
+    "Zümrüt masa masa dolaşıyor. Her masada aynı gülüş, aynı cümle.",
+    "Bir ara aynanın önünde duruyor. Kimse bakmazken gülmüyor.",
+    "Sonra topuklularını çıkarıyor ve sizin masaya bakıyor.",
+  ],
+  13: [
+    "Duran iki parça arasında telefonuna bakıyor. Bir daha. Bir daha.",
+    "Tellerin arasındaki yüzlükler dershane parası. Bunu yalnızca Şükrü biliyor.",
+    "Bu gece sonuçlar açıklanıyor.",
+  ],
+  14: [
+    "Üst kattaki locanın perdesi bütün gece kapalıydı.",
+    "Şimdi aralık. Bir eldiven, bir fötr, bir an ışık.",
+    "Merdivende ağır adımlar var. Defterde yazan her satır onun önünden geçmiş.",
+  ],
+  15: [
+    "Nejat'ın masası hâlâ en gürültülü masa. Ama tepsiler artık ona gelmiyor.",
+    "Bileğindeki yeşil iz biraz daha büyümüş. Saatini gömleğinin altına itiyor.",
+    "Kapıdan iki takım elbiseli giriyor. Eğlenmeye gelmiş gibi durmuyorlar.",
+  ],
+  16: [
+    "Plastik taç masada unutulmuş. Damat ortada yok.",
+    "Kapının önünde biri telefonda uzun uzun susuyor.",
+    "Yarım saat sonra bir taksi yanaşıyor. İçinden pijamalı bir kadın iniyor.",
+  ],
+  17: [
+    "Sahnede ziller, perdenin arkasında bir kova buz.",
+    "Sibel alkış bitene kadar gülümsüyor. Perde kapanınca duvara tutunuyor.",
+    "Programda bir numara daha var. Çıplak ayak sesi masanıza yaklaşıyor.",
+  ],
+  18: [
+    "Telefon ters duruyor. Masada kimse ona bakmıyor, herkes görüyor.",
+    "Bir şarkı bitiyor, bir şarkı başlıyor. İkisi de aynı kişiyi anlatıyor.",
+    "Masa titriyor. Bu sefer bardaklardan değil.",
+  ],
+  perde: [
+    "Ulus, gece yarısına az var. Kaldırım ıslak, son dolmuşlar boş dönüyor.",
+    "Bir merdivenin başında pembe bir neon: Şafak Pavyonu. Harflerden biri hep geç yanıyor.",
+    "Cebinizde bir gecelik para var. İçeride bunu şimdiden sezen biri de var.",
+  ],
+  final: [
+    "Bir masa, bir gece, bir sürü yüz. Kimi sizi güldürdü, kimi size yazdı.",
+    "Bardaklar toplanıyor. Sandalyeler birer birer ters dönüyor.",
+    "Geriye tek bir ses kalıyor: Deri kaplı bir defterin kapağı.",
+  ],
+};
+export const ARA_MASAL = {
+  salon: [
+    "Dört nal bir şey geçti. Neon mu, rüya mı, kestiremediniz.",
+    "Ankara'nın altında başka bir Ankara, onun altında bir krallık var.",
+    "Duvardaki saat 03:33'ü gösteriyor. Bir dakika sonra da. Bir saat sonra da.",
+  ],
+  kulis: [
+    "Kapının öbür yanında alkış kesiliyor. Hiç başlamamış gibi.",
+    "Koridor boyunca eski afişler: hep aynı yüz, hep aynı gece, hep başka bir yıl.",
+    "Bir ses ısınıyor. Şarkının sonunu hiç söylemiyor.",
+  ],
+  vestiyer: [
+    "Şarkının içinde bir kelime saklıydı: kulakları.",
+    "Bir kral sırrını bir çukura söylemiş, demişti eskiler. Çukurdan sazlar bitmiş.",
+    "Bu pavyonda sırlar toprağa değil, vestiyere bırakılıyor.",
+  ],
+  hamam: [
+    "Bir anne kızına sarılmış. Yalnızca bir kez.",
+    "O günden beri ellerinde eldiven var, duvarda durmuş bir saat.",
+    "Aşağıdan su sesi geliyor. Unutmanın sesi buna benziyor.",
+  ],
+  dolmus: [
+    "Yukarıda bir sandalye devriliyor. Bir topuk sesi, sonra hiç.",
+    "Zerrin'in aynasında yalnızca ruj izi kalmış.",
+    "Gordion yolu uzun. Altın ise her dakika biraz daha yayılıyor.",
+  ],
+  tumulus: [
+    "Şehrin ışıkları arkada kaldı. Önde yalnızca bir tepe var.",
+    "Tepeyi bir oğul babası için yaptırmış. Veda edemediği için bu kadar büyük.",
+    "Şimdi aynı kişi içeride, aynı hatayı bir daha yapıyor.",
+  ],
+  final: [
+    "Bir masada uyandınız. Bir şarkı duydunuz. Dikili dudaklardan bir sır öğrendiniz.",
+    "Silinmiş yüzlerin arasından geçip şehrin dışına, zamanın başına geldiniz.",
+    "Hepsi bunun içindi: Bir annenin elinden kalemi almak.",
+  ],
+};

@@ -1,7 +1,7 @@
 import { STATS, TYPES, MAX_BOTS } from './types.js';
 import { face, faceFor, shortName, WHO } from './avatars.js';
 import { MAPS, SPOTS } from './maps.js';
-import { HELP, nextStep } from './yardim.js';
+import { TALES, HELP, nextStep } from './yardim.js';
 import { nickname, stranger } from './isimler.js';
 import { music, toggle, mood, duck } from './muzik.js';
 import * as ses from './ses.js';
@@ -49,6 +49,8 @@ const ICONS = {
   fis: 'M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500L6 21zM9 8h6M9 12h6',
   kopya: 'M9 9h10v11H9zM5 15V4h10',
   tamam: 'M5 13l4 4L19 7',
+  carpi: 'M6 6l12 12M18 6L6 18',
+  harita: 'M9 4L3 6.500v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13',
   buyut: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
   kucult: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7',
   bilgi: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.600v.1',
@@ -280,6 +282,17 @@ function help() {
   d.showModal();
   try { localStorage.setItem(HELP_SEEN, '1'); } catch { /* depolama kapalıysa her seferinde açılır */ }
 }
+// Hikâye tanıtımı: okuyan buradan da seçebilir.
+function aboutTale(t) {
+  document.querySelector('.help')?.remove();
+  const chosen = state.auto.story === t.key;
+  const d = h('dialog.help', { 'aria-labelledby': 'masal-baslik', onclose: () => { d.remove(); ui?.tale?.querySelector(`[data-k=d${t.key}]`)?.focus(); }, onclick: (e) => { if (e.target === d) d.close(); } },
+    h('div.help-in', {}, h('div', {}, h('h2', { id: 'masal-baslik' }, t.name), h('p.alt-baslik', {}, t.sub)),
+      h('div.help-body', {}, t.more.map(([title, ps]) => h('section', {}, h('h3', {}, title), ps.map((x) => h('p', {}, x))))),
+      h('div.help-end', {}, h('button.btn', { type: 'button', autofocus: true, disabled: chosen, onclick: () => { d.close(); act('story', { key: t.key }); } }, chosen ? 'Seçili hikâye' : 'Bu hikâyeyi seç'),
+        h('button.btn.quiet', { type: 'button', onclick: () => d.close() }, 'Kapat'))));
+  document.body.append(d); d.showModal();
+}
 const helpSeen = () => { try { return !!localStorage.getItem(HELP_SEEN); } catch { return false; } };
 
 /* ---------- masa ---------- */
@@ -294,8 +307,9 @@ function build() {
   u.bg.setAttribute('clip-path', 'url(#cerceve)');
   u.svg = s('svg', { viewBox: '0 0 1000 640', role: 'group', 'aria-label': 'Sahne haritası' }, s('defs', {}, clip, frame), u.bg, u.layer);
   u.zoom = u.tale && h('button.zoom', { type: 'button', onclick: () => zoomMap() });
-  u.stage = h('div.stage', { onkeydown: (e) => { if (e.key === 'Escape' && !u.pin) zoomMap(false, u); } }, u.svg, u.zoom, u.info);
-  if (u.zoom) zoomMap(false, u);
+  u.fold = u.tale && h('button.fold-map', { type: 'button', onclick: () => foldMap(!shut.has('harita')) });
+  u.stage = h('div.stage', { onkeydown: (e) => { if (e.key === 'Escape' && !u.pin) zoomMap(false, u); } }, u.svg, u.zoom, u.fold, u.info);
+  if (u.zoom) { zoomMap(false, u); foldMap(shut.has('harita'), u); }
   watchMap(u);
   u.scroll = h('div.log', { tabindex: '0', 'aria-label': 'Oyun günlüğü' }, h('h2', {}, `MASA ${state.code}`), u.log);
   const text = h('input', { name: 'text', maxlength: 600, autocomplete: 'off', placeholder: gm ? 'Anlat ya da konuş' : 'Bir şey söyle', 'aria-label': 'Mesaj' });
@@ -398,6 +412,14 @@ function zoomMap(on = !ui.big, u = ui) {
   u.zoom.title = tr(t); u.zoom.setAttribute('aria-label', tr(t)); u.zoom.setAttribute('aria-expanded', String(on));
   u.zoom.replaceChildren(icon(on ? 'kucult' : 'buyut'));
   if (u === ui) { u.pin = null; showInfo(null); }
+}
+// Harita kapanınca yerinde ince bir "Haritayı aç" düğmesi kalır.
+function foldMap(on, u = ui) {
+  setShut('harita', on);
+  if (on) zoomMap(false, u);
+  u.stage.classList.toggle('kapali', on);
+  u.fold.replaceChildren(icon(on ? 'harita' : 'carpi'), ...(on ? [h('span', {}, 'Haritayı aç')] : []));
+  if (on) { u.fold.removeAttribute('aria-label'); u.fold.title = ''; } else { u.fold.title = tr('Haritayı kapat'); u.fold.setAttribute('aria-label', tr('Haritayı kapat')); }
 }
 function pinInfo(g) { ui.pin = g && ui.pin !== g ? g : null; showInfo(ui.pin); }
 function infoOf(g) {
@@ -648,6 +670,14 @@ const creditInfo = (shot) => h('details.nedir', {}, h('summary', { 'data-k': 'in
   h('div', {}, (shot ? ['Duble içersen yirmi yüzlü zarı iki kez atarsın ve büyük olanı sayılır. Sayısı düşük ya da kaçırmak istemediğin bir seçenekte işe yarar.', 'Bedeli 12 ayıklık ve adisyona 900 TL. Hamle tutmasa da ödersin. İşaret yalnızca bu hamle için geçerlidir.']
     : ['Normalde iki zar atılıp toplanır. Bunu işaretlersen üç zar atarsın ve en düşüğü sayılmaz, yani iyi sonuç ihtimalin artar. Örnek: 2, 4 ve 5 gelirse 2 silinir, 9 kalır.', 'Bedeli hesabına bir çizgi. Hesabın 6 çizgi olunca bir anını bırakırsın. İşaret yalnızca bu hamle için geçerlidir.']).map((x) => h('p', {}, x))));
 let pastOpen = false;
+// Sayfa yenilenince aynı ara sahne baştan oynamasın.
+const ARA = `${KEY}-ara`;
+let araLast = (() => { try { return sessionStorage.getItem(ARA); } catch { return null; } })();
+function araSeen(n, mark) {
+  const id = `${state.code}:${n}`;
+  if (mark) { araLast = id; try { sessionStorage.setItem(ARA, id); } catch { /* özel pencere */ } }
+  return araLast === id;
+}
 const pickUi = { by: null, credit: false, own: false };
 function drawTale(me) {
   const a = state.auto;
@@ -663,13 +693,20 @@ function drawTale(me) {
       a.past && a.beat && h('details.past', { open: pastOpen, ontoggle: (e) => { pastOpen = e.target.open; } }, h('summary', { 'data-k': 'past' }, h('b', {}, 'Önceki olay')),
         h('div', {}, h('p', {}, a.past.text), h('p', {}, h('b', {}, `${tr(a.past.by)}: `), a.past.act.raw ? raw(a.past.act.text) : a.past.act.text), h('p', {}, h(`b.t-${a.past.tier}`, {}, `${tr(TIERS[a.past.tier])} `), a.past.result))));
 
+    // Ara sahne: bir kez, satır satır belirir. Okuyan "Devam et" ile olaya geçer.
+    if (a.ara && a.phase === 'play' && !araSeen(a.n)) {
+      return [head, h('div.ara', { 'data-step': a.step }, a.ara.map((x, i) => h('p', { style: `--i:${i}` }, x)),
+        h('button.btn', { 'data-k': 'ara', onclick: () => { araSeen(a.n, true); again(); ui.tale.scrollTop = 0; ui.tale.querySelector('.opt,[data-k=next]')?.focus({ preventScroll: true }); } }, 'Devam et'))];
+    }
+
     if (a.phase === 'lobby') {
       const bots = crew.filter((p) => p.bot).map((p) => p.char.type);
       const free = Object.keys(TYPES).filter((id) => !state.players.some((p) => !p.bot && p.char?.type === id));
       const random = () => act('bots', { types: [...free].sort(() => Math.random() - 0.5).slice(0, 2) });
-      const tales = [['adisyon', 'Adisyon', 'Gerçekçi bir gece. Cüzdanını, ayıklığını, itibarını ve efkarını kolla. Hesabı ödeyip çıkabilecek misin?', 'Kısa, yaklaşık 9 tur'], ['0333', '03:33', 'Karanlık masal. Saat durmuş, hesap anılarla ödeniyor ve patron şapkasını hiç çıkarmıyor.', 'Uzun, 6 sahne']];
       return [talk(a.gm.key, `Bu gecenin GM'i: ${a.gm.name}`, h('p', {}, a.hi), h('p.hint', {}, a.gm.desc)),
-        h('div.tales', { role: 'group', 'aria-label': 'Hikâye' }, tales.map(([key, name, text, len]) => h('button', { 'aria-pressed': String(a.story === key), 'data-k': `h${key}`, onclick: () => act('story', { key }) }, h('b', {}, name), h('span', {}, text), h('small', {}, len)))),
+        h('div.tales', { role: 'group', 'aria-label': 'Hikâye' }, TALES.map((t) => h(a.story === t.key ? 'div.masal.on' : 'div.masal', {},
+          h('button.sec', { 'aria-pressed': String(a.story === t.key), 'data-k': `h${t.key}`, onclick: () => act('story', { key: t.key }) }, h('b', {}, t.name), h('span', {}, t.text), h('small', {}, t.len)),
+          h('button.dahasi', { type: 'button', 'data-k': `d${t.key}`, 'aria-haspopup': 'dialog', 'aria-label': `${tr(t.name)}: ${tr('Devamını oku')}`, onclick: () => aboutTale(t) }, 'Devamını oku')))),
         h('div', {}, h('h3', {}, `Yanına kimi alıyorsun? (en fazla ${MAX_BOTS})`),
           h('div.faces', {}, free.map((id) => { const on = bots.includes(id); return h('button.face', { 'aria-pressed': String(on), 'data-k': `y${id}`, disabled: !on && bots.length >= MAX_BOTS, onclick: () => act('bots', { types: on ? bots.filter((x) => x !== id) : [...bots, id] }) }, avatar(id), h('small', {}, TYPES[id].name)); }))),
         h('div.bar.stick', {}, h('button.btn.big', { 'data-k': 'start', onclick: () => act('start') }, 'Geceyi başlat'), h('button.btn.quiet', { 'data-k': 'rnd', onclick: random }, 'Rastgele yoldaş'))];
@@ -716,11 +753,11 @@ function drawThrow() {
   if (!r || r.id <= lastRoll) return;
   lastRoll = r.id;
   if (ui.el.dataset.tab !== 'mid' && matchMedia('(max-width:1080px)').matches) toast(`${tr(r.who)}: ${r.total}. ${tr(TIERS[r.tier])}`);
-  ui.stage.querySelector('.throw')?.remove();
+  ui.stage.parentElement.querySelector('.throw')?.remove();
   const el = h('div.throw', { 'aria-hidden': 'true' },
     h('div.set', {}, r.dice.map((v, i) => r.d20 ? h(i === r.drop ? 'div.d20.drop' : 'div.d20', {}, String(v)) : h(i === r.drop ? 'div.die.drop' : 'div.die', {}, Array.from({ length: 9 }, (_, n) => (FACES[v].includes(n) ? h('i') : h('span')))))),
     h(r.tier === 'fail' || r.tier === 'shame' ? 'div.after.bad' : 'div.after', {}, h('b', {}, `${r.total}, ${tr(TIERS[r.tier])}`), h('span', {}, `${tr(r.who)} (${r.stat}). ${r.text}`)));
-  ui.stage.append(el);
+  (ui.stage.classList.contains('kapali') ? ui.stage.parentElement : ui.stage).append(el);
   setTimeout(() => el.remove(), state.auto ? 2000 : 3000);
 }
 

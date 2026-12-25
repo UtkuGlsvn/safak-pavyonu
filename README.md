@@ -7,7 +7,7 @@ Ulus'ta, saatin hep 03:33 olduğu bir pavyonda geçen, online masaüstü RYO. Te
 
 Otomatik GM'li masada iki hikâye var:
 
-- **Adisyon:** Gerçekçi pavyon gecesi, yaklaşık 9 tur. Cüzdan, adisyon, ayıklık, itibar ve efkar takip edilir, d20 atılır.
+- **Adisyon:** Gerçekçi pavyon gecesi, yaklaşık 11 tur. Cüzdan, adisyon, ayıklık, itibar ve efkar takip edilir, d20 atılır.
 - **03:33:** Karanlık masal, 6 sahne. Hesap anılarla ödenir, 2d6 atılır. Adisyon'da hesabı ödeyemeyen buraya geçebilir.
 
 ## Çalıştır

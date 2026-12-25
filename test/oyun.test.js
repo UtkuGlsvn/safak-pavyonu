@@ -132,7 +132,7 @@ test('aynı karakter iki kişiye verilmez, bottan devralınır', async () => {
 });
 
 test('hikâye bağlı: devam olayı başlangıcından sonra gelir, önceki hamleyi hatırlar', async () => {
-  const { DEFTER, THREADS, ROUTE, RECALL } = await import('../baglar.js');
+  const { DEFTER, THREADS, ROUTE, RECALL, ARA_GECE, ARA_MASAL } = await import('../baglar.js');
   for (let g = 0; g < 300; g++) {
     const { room, me } = forTests.openSolo('Tek'), s = () => room.auto;
     const go = (a) => forTests.act(room, me, false, a), view = () => forTests.view(room, me.id).auto;
@@ -140,9 +140,9 @@ test('hikâye bağlı: devam olayı başlangıcından sonra gelir, önceki hamle
     go({ move: 'bots', types: [[], ['zumrut'], ['sibel', 'gulseren']][g % 3] });
     go({ move: 'start' });
     const q = [...s().queue];
-    assert.equal(q.length, 8);
+    assert.equal(q.length, 10);
     for (const [a, b] of THREADS) assert.equal(q.includes(b), q.includes(a) && q.indexOf(a) < q.indexOf(b) );
-    assert.deepEqual([q[0], q[3], q[6]].map((x, i) => DEFTER[i].includes(x)), [true, true, true]);
+    assert.deepEqual([q[0], q[3], q[8]].map((x, i) => DEFTER[i].includes(x)), [true, true, true]);
     let first = true;
     while (s().phase === 'play' && s().at !== 'final') {
       const v = view();
@@ -150,6 +150,7 @@ test('hikâye bağlı: devam olayı başlangıcından sonra gelir, önceki hamle
       assert.equal(!!v.beat.link, !first); assert.equal(!!v.past, !first); first = false;
       const from = typeof s().at === 'number' && (THREADS.find((t) => t[1] === s().at) ?? (DEFTER.findIndex((x) => x.includes(s().at)) > 0));
       assert.equal(!!v.beat.recall, !!from);
+      assert.equal(v.ara ?? undefined, ARA_GECE[s().at]);
       if (from) assert.ok(Object.values(RECALL).flat(2).includes(v.beat.recall));
       go({ move: 'choose', n: v.n, i: g % 3, by: me.id });
     }
@@ -160,6 +161,7 @@ test('hikâye bağlı: devam olayı başlangıcından sonra gelir, önceki hamle
   assert.deepEqual(room.auto.route, ROUTE);
   const v = forTests.view(room, me.id).auto;
   assert.ok(v.goal && v.result.link);
+  assert.deepEqual(v.ara, ARA_MASAL.salon);
   forTests.rooms.delete(room.code);
 });
 

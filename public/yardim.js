@@ -1,7 +1,23 @@
 // Oyun içi yardım metinleri. Sayılar gece.js, oto.js ve server.js kurallarıyla aynıdır.
+// Hikâye seçerken "Devamını oku" ile açılan tanıtım.
+export const TALES = [
+  { key: 'adisyon', name: 'Adisyon', text: 'Gerçekçi bir gece. Cüzdanını, ayıklığını, itibarını ve efkarını kolla. Hesabı ödeyip çıkabilecek misin?', len: 'Kısa, yaklaşık 11 tur', sub: 'Gerçekçi, komik ve biraz hüzünlü bir pavyon gecesi', more: [
+    ['Hikâye', ["Ulus'ta bir merdiven, bir kadife perde ve sizi içeri alıp almamayı düşünen bir fedai. İçeride müzik ağır, ışık pembe. Masaya gelen her şeyin güler yüzlü bir açıklaması, bir de defterde satırı var.",
+      'Gece ilerledikçe yan masaların derdi sizin derdiniz oluyor. Başta ilgilendiğin kişi sonra geri geliyor ve ona nasıl davrandığını hatırlıyor.']],
+    ['Ne yapacaksın?', ["Cüzdanını, ayıklığını, itibarını ve efkarını dengede tutarsın. Uydurma satırları yakalar, saat 03:33'te gelen hesabı ödemenin, indirmenin ya da ondan kaçmanın yolunu ararsın."]],
+    ['Kimlerle karşılaşırsın?', ['Şef Garson Şükrü, şiir yazan fedai Tuncay, evlenmekten korkan damat Emre, saati fazla parlayan müteahhit Nejat ve locasından pek inmeyen Patron.']],
+    ['Kime göre?', ['İlk kez oynayanlara ve kısa bir gece isteyenlere. Her gece başka kişiler öne çıkar, o yüzden tekrar oynanır.']]] },
+  { key: '0333', name: '03:33', text: 'Karanlık masal. Saat durmuş, hesap anılarla ödeniyor ve patron şapkasını hiç çıkarmıyor.', len: 'Uzun, 6 sahne', sub: "Ankara'nın altında geçen karanlık bir masal", more: [
+    ['Hikâye', ['On üç numaralı masada uyanıyorsunuz. Saat 03:33 ve ilerlemiyor. Hesapta para birimi yok, yalnızca anılarınız yazıyor. Dışarı çıkan kapılar da sokağa açılmıyor.',
+      'Geceyi biri durdurmuş. Kimin ve neden yaptığını öğrenmek için kulisten vestiyere, eski bir hamamdan şehrin dışına kadar uzanan bir yola çıkıyorsunuz.']],
+    ['Ne yapacaksın?', ['Altı sahnede ipucu ve eşya toplarsın. Son sahnede elindekiler hangi sonları seçebileceğini belirler. Canın biterse yere serilirsin, hesabın dolarsa bir anını bırakırsın.']],
+    ['Kimlerle karşılaşırsın?', ['Aynadaki yansıması kıpırdamayan şarkıcı Zerrin, dudakları dikili bir berber, yüzleri silinmiş müşteriler ve şapkasını hiç çıkarmayan Patron.']],
+    ['Kime göre?', ["Uzun bir hikâye, gizem ve ürperti sevenlere. Adisyon'da hesabı ödeyemezsen buraya da düşebilirsin."]]] },
+];
+
 export const HELP = {
   adisyon: ['Adisyon', [
-    ['Amaç', ['Cebinde 18.000 TL var ve gece 9 tur sürüyor. Sonunda hesap geliyor; mesele kapıdan çıkabilmek.']],
+    ['Amaç', ['Cebinde 22.000 TL var ve gece 11 tur sürüyor. Sonunda hesap geliyor; mesele kapıdan çıkabilmek.']],
     ['Bir tur nasıl geçer?', [
       'Anlatılanı oku, "Kim yapsın?" kısmından kendini ya da bir yoldaşını seç.',
       'Bir seçeneğe bas. Yanındaki sayı zara eklenir, büyük olan iyidir.',

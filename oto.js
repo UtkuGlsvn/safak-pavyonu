@@ -2,7 +2,7 @@
 import { TYPES, STATS, MAX_BOTS } from './public/types.js';
 import { SCENES, EVENTS } from './story.js';
 import { BEATS, ITEMS, ENDINGS, COSTS, OWN, PERSONAS, LINES, ADVICE } from './macera.js';
-import { ROUTE, GOALS, OPENING, CROSSING, GATHERED, LINKS } from './baglar.js';
+import { ROUTE, GOALS, OPENING, CROSSING, GATHERED, LINKS, ARA_MASAL } from './baglar.js';
 import { makeNight, canImprovise } from './gece.js';
 
 export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, pick, chance, broadcast, isOpen, maxClock, d, uid }) {
@@ -56,6 +56,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     const link = s.step ? CROSSING[s.scene][s.last?.good ? 0 : 1] : OPENING[s.from13 ? 1 : 0];
     const text = SCENES.find((x) => x.id === s.scene).read;
     s.result = { kind: 'read', link, text };
+    s.ara = ARA_MASAL[s.scene];
     log(room, { kind: 'story', text: link });
     log(room, { kind: 'story', text });
     const b = pick(bots(room));
@@ -63,7 +64,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
   }
   function openBeat(room) {
     const s = room.auto, p = persona(room);
-    s.at = s.queue.shift(); s.used = []; s.n++; s.result = null; s.aside = null;
+    s.at = s.queue.shift(); s.used = []; s.n++; s.result = null; s.aside = null; s.ara = s.at === 'final' ? ARA_MASAL.final : null;
     s.link = s.at === 'final' ? GATHERED[s.items.length >= 4 ? 0 : s.items.length >= 2 ? 1 : 2] : typeof s.last?.at === 'number' && s.last.scene === s.scene ? LINKS[s.scene][s.last.at].after[s.last.good ? 0 : 1] : null;
     // Rastgele olay sahnede en çok bir kez gelir ve kilit anların önüne geçmez.
     if (typeof s.at === 'number' && !s.event && chance(p.event)) {
@@ -204,7 +205,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
       if (s.result.end) return finish(room, s.result.end);
       if (h.length && h.every((p) => p.memories.every((m) => m.lost))) return finish(room, 'personel');
       if (room.clock >= maxClock) return finish(room, 'basa');
-      if (s.result.retry) { s.result = null; s.aside = null; s.link = null; s.n++; return; }
+      if (s.result.retry) { s.result = null; s.ara = null; s.aside = null; s.link = null; s.n++; return; }
       if (s.queue.length) return openBeat(room);
       s.step++; s.n++;
       openScene(room);
@@ -227,6 +228,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     if (s.phase === 'end') return { ...v, end: { key: s.end, ...ENDINGS[s.end], later: s.later } };
     const { end, ...result } = s.result ?? {};
     v.result = s.result && result;
+    if (s.ara && (!s.result || s.result.kind === 'read')) v.ara = s.ara;
     if (s.at !== null && !s.result) {
       const b = live(room);
       v.beat = { text: b.text, link: s.link, who: b.who, aside: s.aside, own: canImprovise(room) && s.at !== 'final', num: s.total - s.queue.length, total: s.total,
