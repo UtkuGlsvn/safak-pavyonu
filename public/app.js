@@ -5,11 +5,15 @@ import { HELP, nextStep } from './yardim.js';
 import { nickname, stranger } from './isimler.js';
 import { music, toggle, mood, duck } from './muzik.js';
 import * as ses from './ses.js';
+import { lang, tr, switchLang } from './dil.js';
 
 const root = document.getElementById('root');
 const NS = 'http://www.w3.org/2000/svg';
 const TIERS = { legend: 'Efsane!', full: 'Helal!', cost: 'Olur, ama...', fail: 'Eyvah.', shame: 'Rezalet!' };
 /* ---------- küçük yardımcılar ---------- */
+// Yazılar burada seçili dile çevrilir; oyuncuların yazdığı metin raw() ile olduğu gibi kalır.
+const TEXT = new Set(['title', 'aria-label', 'placeholder']);
+const raw = (text) => document.createTextNode(text);
 function h(tag, props = {}, ...kids) {
   const [name, ...cls] = tag.split('.');
   const el = document.createElement(name || 'div');
@@ -19,14 +23,14 @@ function h(tag, props = {}, ...kids) {
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'c') el.style.setProperty('--c', v);
     else if (k === 'value') el.value = v;
-    else el.setAttribute(k, v === true ? '' : v);
+    else el.setAttribute(k, v === true ? '' : TEXT.has(k) ? tr(v) : v);
   }
-  el.append(...kids.flat(9).filter((x) => x != null && x !== false));
+  el.append(...kids.flat(9).filter((x) => x != null && x !== false).map(tr));
   return el;
 }
 function s(tag, props = {}, ...kids) {
   const el = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(props)) if (v != null) el.setAttribute(k, v);
+  for (const [k, v] of Object.entries(props)) if (v != null) el.setAttribute(k, k === 'aria-label' ? tr(v) : v);
   el.append(...kids.filter(Boolean));
   return el;
 }
@@ -53,7 +57,7 @@ const ICONS = {
 };
 const icon = (name) => { const el = h('span.icon', { 'aria-hidden': 'true' }); el.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`; return el; };
 // Müzik düğmesi: üst barda yalnızca simge, kapıda yazılı.
-const soundText = () => (music.on ? 'Müziği kapat' : 'Müziği aç');
+const soundText = () => tr(music.on ? 'Müziği kapat' : 'Müziği aç');
 const soundBtn = (cls, text) => h(`button.sound${cls}${music.on ? '.on' : ''}`, { type: 'button', 'data-k': 'sound', title: soundText(), 'aria-label': soundText(), onclick: toggle }, icon('nota'), text && h('span', {}, soundText()));
 music.change = (on) => {
   for (const b of document.querySelectorAll('.sound')) {
@@ -70,7 +74,7 @@ const any = (a) => a[Math.floor(Math.random() * a.length)];
 let toastTimer;
 function toast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('on');
+  t.textContent = tr(msg); t.classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
 }
 // Yalnızca verisi değişen paneli yeniden çizer; odağı ve kaydırmayı korur.
@@ -98,7 +102,7 @@ const tabSaved = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); }
 async function post(url, body) {
   let r;
   try {
-    r = await fetch(url, { method: 'POST', body: JSON.stringify(body), headers: session ? { Authorization: `Bearer ${session.token}` } : {} });
+    r = await fetch(url, { method: 'POST', body: JSON.stringify(body), headers: { 'X-Dil': lang, ...(session && { Authorization: `Bearer ${session.token}` }) } });
   } catch { throw new Error('Bağlantı yok. İnternetini kontrol et.'); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || 'Bir şey ters gitti.');
@@ -129,7 +133,7 @@ async function listen() {
   let lost = false;
   while (stream === ac) {
     try {
-      const r = await fetch('/api/stream', { headers: { Authorization: `Bearer ${session.token}` }, signal: ac.signal });
+      const r = await fetch('/api/stream', { headers: { 'X-Dil': lang, Authorization: `Bearer ${session.token}` }, signal: ac.signal });
       if (r.status === 401) return leave('Bu masa artık yok ya da masadan kaldırıldın.', true);
       if (!r.ok) throw new Error();
       if (lost) { toast('Tekrar bağlandın.'); lost = false; }
@@ -182,7 +186,7 @@ function door() {
   const all = Object.entries(TYPES);
   root.replaceChildren(h('div.door', {}, garland(),
     h('div.front', {},
-      h('div', {}, neon, h('p.lead', {}, 'Ankara\'da bir pavyon var, girmesi bedava. Saat hep 03:33 ve hesap anılarla ödeniyor. Hatırladığın her şeyi kaybetmeden sabahı getir.'), soundBtn('.btn.quiet.small', true)),
+      h('div', {}, neon, h('p.lead', {}, 'Ankara\'da bir pavyon var, girmesi bedava. Saat hep 03:33 ve hesap anılarla ödeniyor. Hatırladığın her şeyi kaybetmeden sabahı getir.'), h('div.bar', {}, soundBtn('.btn.quiet.small', true), langBtn('.btn.quiet.small'))),
       form),
     h('div.crowd', { 'aria-hidden': 'true' }, all.map(([id], i) => avatar(id, i % 2 ? '.up' : '')))),
     h('div.about', {}, h('div', {},
@@ -210,7 +214,7 @@ function create() {
   const trim = () => {
     const cols = getComputedStyle(cards).gridTemplateColumns.split(' ').length, room = cols * (cols < 6 ? 2 : 1), at = Object.keys(TYPES).indexOf(type);
     [...cards.children].forEach((b, i) => b.classList.toggle('gone', !all && i !== at && i >= (at < room ? room : room - 1)));
-    more.textContent = all ? 'Daha az göster' : `Hepsini gör (${total})`;
+    more.textContent = tr(all ? 'Daha az göster' : `Hepsini gör (${total})`);
     more.setAttribute('aria-expanded', String(all));
   };
   const drawCards = () => {
@@ -226,7 +230,7 @@ function create() {
     sheet.replaceChildren(avatar(type, '.huge'),
       h('div', {}, h('h2', {}, t.name), h('p.pitch', {}, t.pitch),
         h('div.mods', {}, Object.entries(STATS).map(([k, x]) => h('span', {}, h('b', {}, sign(t.stats[k])), x.name))),
-        h('p', {}, h('b', {}, 'Derdi: '), t.dert), h('p', {}, h('b', {}, `${t.skill.name}: `), t.skill.text), h('p', {}, h('b', {}, 'Cebinde: '), t.item)),
+        h('p', {}, h('b', {}, 'Derdi: '), t.dert), h('p', {}, h('b', {}, `${tr(t.skill.name)}: `), t.skill.text), h('p', {}, h('b', {}, 'Cebinde: '), t.item)),
       h('div', {}, h('h3', {}, 'Kaybetmek istemediğin üç anı'), h('ul.mems', {}, t.memories.map((m) => h('li', {}, m))),
         h('button.btn.big', { onclick: async (e) => {
           if (busy) return; busy = true; e.target.disabled = true;
@@ -244,7 +248,9 @@ function create() {
 }
 
 const repoLink = (cls, ...text) => h(`a${cls}`, { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'Projenin GitHub sayfası, yeni sekmede açılır' }, icon('kod'), ...text);
-const footer = () => h('footer.alt', {}, h('a', { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'utkuglsvn, projenin kodu, yeni sekmede açılır' }, 'utkuglsvn', h('span', { 'aria-hidden': 'true' }, '→'), icon('kod'), 'kod'));
+// Düğmede öbür dilin adı yazar.
+const langBtn = (cls) => h(`button${cls}`, { type: 'button', 'data-k': 'lang', lang: lang === 'en' ? 'tr' : 'en', onclick: switchLang }, lang === 'en' ? 'Türkçe' : 'English');
+const footer = () => h('footer.alt', {}, h('a', { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'utkuglsvn, projenin kodu, yeni sekmede açılır' }, 'utkuglsvn', h('span', { 'aria-hidden': 'true' }, '→'), icon('kod'), 'kod'), langBtn('.link'));
 
 /* ---------- yardım ---------- */
 const HELP_SEEN = `${KEY}-yardim`;
@@ -252,7 +258,7 @@ function help() {
   if (!state || document.querySelector('.help[open]')) return;
   document.querySelector('.help')?.remove();
   const keys = state.auto ? (isNight() ? ['adisyon', '0333'] : ['0333', 'adisyon']) : [state.you.gm ? 'gm' : 'oyuncu'];
-  const rich = (t) => t.split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x));
+  const rich = (t) => tr(t).split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x));
   const body = h('div.help-body'), tabs = h('div.help-tabs', { role: 'group', 'aria-label': 'Hangi gece' });
   const show = (key) => {
     for (const b of tabs.children) b.setAttribute('aria-pressed', String(b.dataset.key === key));
@@ -324,7 +330,7 @@ function render() {
 
 async function invite(e) {
   const b = e.currentTarget, link = `${location.origin}/#${state.code}`;
-  try { await navigator.clipboard.writeText(link); } catch { return void prompt('Davet bağlantısı:', link); }
+  try { await navigator.clipboard.writeText(link); } catch { return void prompt(tr('Davet bağlantısı:'), link); }
   clearTimeout(b._t); b.classList.add('done');
   toast('Davet bağlantısı kopyalandı.');
   b._t = setTimeout(() => b.classList.remove('done'), 1800);
@@ -377,7 +383,7 @@ function infoOf(g) {
   if (g.dataset.spot) {
     const [name, role, text] = SPOTS[g.dataset.spot];
     const crew = state.players.filter((p) => p.char).map((p) => p.char.name);
-    return { name, role, text, more: g.dataset.spot === 'masa' && (crew.length ? `Masada: ${crew.join(', ')}` : 'Henüz kimse oturmadı.') };
+    return { name, role, text, more: g.dataset.spot === 'masa' && (crew.length ? `Masada: ${crew.map(tr).join(', ')}` : 'Henüz kimse oturmadı.') };
   }
   const t = g._t, type = TYPES[t.face], who = WHO[t.face];
   const npc = ui.gm && state.cast.find((c) => c.id === t.id), notes = npc && state.book.scene.cast.find((c) => c.name === t.name);
@@ -401,7 +407,7 @@ function showInfo(g) {
 }
 
 function drawMap() {
-  if (ui.scene !== state.scene.id) { ui.pin = null; showInfo(null); ui.scene = state.scene.id; ui.bg.innerHTML = MAPS[state.scene.id](); }
+  if (ui.scene !== state.scene.id) { ui.pin = null; showInfo(null); ui.scene = state.scene.id; ui.bg.innerHTML = MAPS[state.scene.id]().replace(/>([^<>]+)<\/text>/g, (_, x) => `>${tr(x)}</text>`).replace(/aria-label="([^"]+)"/g, (_, x) => `aria-label="${tr(x)}"`); }
   const list = [
     ...state.cast.map((c) => ({ ...c, face: c.type ?? faceFor(c.name), mine: ui.gm, ring: c.foe ? '#ff5470' : '#fff3dc', color: c.foe ? '#c9423f' : '#d9c7a2' })),
     ...state.players.filter((p) => p.char && state.pos[p.id]).map((p) => ({ id: p.id, name: p.char.name, face: p.char.type, ...state.pos[p.id], ring: p.id === state.you.id ? '#ffd45e' : '#8ff0d6', color: TYPES[p.char.type].color, mine: ui.gm || p.id === state.you.id, down: p.can === 0 })),
@@ -412,7 +418,7 @@ function drawMap() {
     let g = ui.tokens.get(t.id);
     if (!g) {
       g = s('g', { tabindex: 0, role: 'button', 'aria-label': t.name }, s('circle', { class: 'ring', r: 37, 'stroke-width': 5 }));
-      g._short = shortName(t.face, t.name);
+      g._short = tr(shortName(t.face, t.name));
       if (face(t.face)) g.append(s('g', { class: 'face', 'clip-path': 'url(#yuz)', transform: 'translate(-34 -34) scale(.68)' }));
       else { const x = s('text', { y: 9, class: 'in' }); x.textContent = t.name[0]; g.append(x); }
       const n = s('text', { y: 18 }); n.textContent = g._short;
@@ -463,7 +469,7 @@ function drawStrip() {
   const a = state.auto, T = a?.table;
   paint(ui.strip, [state.players, a?.phase, T, isNight(), state.scene.title], () => {
     if (!state.players.length) return h('p.idle', {}, h('i.dot'), 'Masa henüz boş — Oyuncular bekleniyor...');
-    const faces = h('div.crewline', {}, state.players.filter((p) => p.char).map((p) => h(p.online ? 'span' : 'span.off', { title: `${p.char.name}${p.bot ? ', yoldaş' : `, ${p.name}`}` }, avatar(p.char.type, '.lil', p.can === 0 ? 'down' : ''))));
+    const faces = h('div.crewline', {}, state.players.filter((p) => p.char).map((p) => h(p.online ? 'span' : 'span.off', { title: `${tr(p.char.name)}${p.bot ? tr(', yoldaş') : `, ${p.name}`}` }, avatar(p.char.type, '.lil', p.can === 0 ? 'down' : ''))));
     if (T) {
       const gauge = (name, v, cls) => h('span.gauge', { role: 'img', 'aria-label': `${name} ${v} / 100` }, h('b', {}, name), h('i', {}, h(`em${cls}`, { style: `width:${v}%` })), h('strong', {}, String(v)));
       return [faces, h('div.stats', {}, h('span', {}, 'Cüzdan ', h('strong', {}, T.cep)), h('span', {}, 'Adisyon ', h('strong', {}, T.sum)),
@@ -471,7 +477,7 @@ function drawStrip() {
     }
     if (isNight()) return [faces, h('p.idle', {}, 'Gece başlamadı. Hikâyeni ve yoldaşlarını seç.')];
     return h('ul.party', {}, state.players.map((p) => h(p.online ? 'li' : 'li.off', {}, p.char && avatar(p.char.type, '.lil', p.can === 0 ? 'down' : ''), h('div', {},
-      h('b', {}, p.char ? shortName(p.char.type, p.char.name) : p.name),
+      h('b', {}, p.char ? shortName(p.char.type, p.char.name) : raw(p.name)),
       p.char ? h('small', {}, `Can ${p.can}/5, Hesap ${p.hesap}/6${p.online ? '' : ', çevrimdışı'}`) : h('small', {}, 'Karakterini seçiyor')))));
   });
 }
@@ -497,7 +503,7 @@ function drawVoice() {
     list.length ? h('ul', {}, list.map((x) => {
       const c = state.players.find((p) => p.id === x.id)?.char;
       const note = x.st === 'failed' ? 'bağlanamadı' : x.st !== 'connected' ? 'bağlanıyor' : x.muted ? 'sessiz' : '';
-      return h(`li${x.muted ? '.muted' : ''}${v.talks(x.id) ? '.talk' : ''}`, { 'data-id': x.id }, c && avatar(c.type, '.lil'), h('span', {}, x.id === state.you.id ? 'Sen' : x.name), note && h('small', {}, note));
+      return h(`li${x.muted ? '.muted' : ''}${v.talks(x.id) ? '.talk' : ''}`, { 'data-id': x.id }, c && avatar(c.type, '.lil'), h('span', {}, x.id === state.you.id ? 'Sen' : raw(x.name)), note && h('small', {}, note));
     })) : h('small', {}, 'Seste kimse yok'),
   ]);
 }
@@ -505,26 +511,27 @@ function drawVoice() {
 function drawSlip() {
   const T = state.auto?.table, bill = T?.bill;
   const lines = state.players.reduce((n, p) => n + (p.hesap ?? 0), 0);
-  ui.badge.textContent = isNight() ? (T ? (/^\d/.test(T.sum) ? T.sum.replace(/(.*) TL gibi/, '~$1 TL').replace('TL', '₺') : '??? ₺') : '0 ₺') : `${lines} çizgi`;
+  ui.badge.textContent = isNight() ? (T ? (/\d/.test(T.sum) ? `${/gibi|about/.test(T.sum) ? '~' : ''}${T.sum.match(/[\d.,]+/)[0]} ₺` : '??? ₺') : '0 ₺') : tr(`${lines} çizgi`);
   paint(ui.slip, [T], () => bill && h('section.slip', {}, h('h3', {}, 'Adisyon'), bill.length > 5 && h('p', {}, `Öncesinde ${bill.length - 5} satır var`), h('ul', {}, bill.slice(-5).map((x) => h('li', {}, h('span', {}, x.name), h('b', {}, x.tl)))), h('p.sum', {}, 'Toplam ', h('b', {}, T.sum))));
 }
 
 function line(l) {
+  const text = l.raw ? raw(l.text) : l.text, who = l.type || l.face || l.npc ? tr(l.who) : l.who;
   const tag = (cls, ...kids) => h(`li.${cls}`, {}, ...kids);
   switch (l.kind) {
     case 'scene': return tag('scene', h('b', {}, l.text), l.sub);
-    case 'story': return tag('story', l.text);
-    case 'say': { const f = l.type ?? l.face ?? faceFor(l.who); return tag(l.act ? 'say.act' : 'say', face(f) ? avatar(f, '.lil') : null, h('div', {}, h('b', {}, l.who), h('span', {}, l.text))); }
+    case 'story': return tag('story', text);
+    case 'say': { const f = l.type ?? l.face ?? faceFor(l.who); return tag(l.act ? 'say.act' : 'say', face(f) ? avatar(f, '.lil') : null, h('div', {}, h('b', {}, raw(who)), h('span', {}, text))); }
     case 'join': return tag('join', l.text, l.sub && ` (${l.sub})`);
-    case 'roll': return tag('roll', h('span', {}, h('b', {}, l.who), ` ${l.stat}`), h('strong', { class: `t-${l.tier}` }, String(l.total)),
+    case 'roll': return tag('roll', h('span', {}, h('b', {}, raw(who)), ` ${l.stat}`), h('strong', { class: `t-${l.tier}` }, String(l.total)),
       h('span', {}, `${l.dice.map((v, i) => (i === l.drop ? `(${v})` : v)).join(' + ')} ${l.mod < 0 ? '−' : '+'} ${Math.abs(l.mod)}`),
-      h('span', { style: 'grid-column:1/-1' }, h('span.tier', { class: `tier t-${l.tier}` }, `${TIERS[l.tier]} `), l.text));
-    case 'dice': return tag('dice', h('b', {}, l.who), ` d${l.sides} attı: `, h('b', {}, String(l.total)), l.secret && ' (gizli)');
-    case 'skill': return tag('skill', h('b', {}, `${l.who}, ${l.title}! `), l.text);
+      h('span', { style: 'grid-column:1/-1' }, h('span.tier', { class: `tier t-${l.tier}` }, `${tr(TIERS[l.tier])} `), l.text));
+    case 'dice': return tag('dice', h('b', {}, raw(l.who)), ` d${l.sides} attı: `, h('b', {}, String(l.total)), l.secret && ' (gizli)');
+    case 'skill': return tag('skill', h('b', {}, `${who}, ${l.title}! `), l.text);
     case 'clue': return tag('clue', h('b', {}, `İpucu: ${l.title}. `), l.text);
     case 'event': return tag('event', l.text, l.secret && h('div', {}, h('button.btn.small', { style: 'margin-top:8px', onclick: () => act('share', { id: l.id }) }, 'Oyunculara göster')));
     case 'forget': return tag('forget', `${l.who} unuttu: `, h('q', {}, l.text));
-    case 'recall': return l.note ? tag('recall', `${l.who} ${l.note}`) : tag('recall', `${l.who} hatırladı: `, h('q', {}, l.text));
+    case 'recall': return l.note ? tag('recall', `${tr(l.who)} ${l.note}`) : tag('recall', `${l.who} hatırladı: `, h('q', {}, l.text));
     default: return tag('bill', l.text);
   }
 }
@@ -592,12 +599,12 @@ function drawBook() {
       h('form', { style: 'margin-top:12px', onsubmit: (e) => { e.preventDefault(); const f = new FormData(e.target); act('spawn', { name: f.get('name'), foe: f.has('foe') }); } },
         h('div.field', {}, 'Yeni biri', h('div.row', {}, newbie, nameDice(newbie, stranger))),
         h('div.bar', {}, h('label.check', {}, h('input', { type: 'checkbox', name: 'foe' }), 'Düşman'), h('button.btn.quiet.small', {}, 'Gizli olarak ekle')))),
-    fold('oyuncu', 'Oyuncular', people.length ? people.map((p) => h('div.npc', {}, h('b', {}, p.char?.name ?? p.name), h('p', {}, p.char ? `${TYPES[p.char.type].job}, ${p.name}` : 'Karakterini seçiyor'),
-      p.bot && h('div.bar', {}, Object.entries(STATS).map(([k, x]) => h('button.btn.quiet.small', { 'data-k': `r${p.id}${k}`, onclick: () => act('botroll', { id: p.id, stat: k }) }, `${x.name} ${sign(TYPES[p.char.type].stats[k])}`))),
+    fold('oyuncu', 'Oyuncular', people.length ? people.map((p) => h('div.npc', {}, h('b', {}, p.char?.name ?? raw(p.name)), h('p', {}, p.char ? raw(`${tr(TYPES[p.char.type].job)}, ${p.name}`) : 'Karakterini seçiyor'),
+      p.bot && h('div.bar', {}, Object.entries(STATS).map(([k, x]) => h('button.btn.quiet.small', { 'data-k': `r${p.id}${k}`, onclick: () => act('botroll', { id: p.id, stat: k }) }, `${tr(x.name)} ${sign(TYPES[p.char.type].stats[k])}`))),
       p.char && h('div.bar', {}, stepper('Can', p.can, `c${p.id}`, (d) => act('adjust', { id: p.id, field: 'can', delta: d })), stepper('Hesap', p.hesap, `b${p.id}`, (d) => act('adjust', { id: p.id, field: 'hesap', delta: d }))),
       p.char && h('p.hint', {}, `Derdi: ${TYPES[p.char.type].dert}`),
       p.char && h('ul.mems', {}, p.memories.map((m, i) => h(m.lost ? 'li.lost' : 'li', {}, m.text, m.lost && h('button.btn.quiet.small', { onclick: () => act('recall', { id: p.id, index: i }) }, 'Geri ver')))),
-      h('div.bar', {}, h('button.btn.quiet.small', { onclick: () => { if (confirm(`${p.char?.name ?? p.name} masadan kaldırılsın mı? Karakteri silinir.`)) act('kick', { id: p.id }); } }, 'Masadan kaldır')))) : h('p', {}, 'Henüz kimse oturmadı.'),
+      h('div.bar', {}, h('button.btn.quiet.small', { onclick: () => { if (confirm(tr(`${p.char?.name ?? p.name} masadan kaldırılsın mı? Karakteri silinir.`))) act('kick', { id: p.id }); } }, 'Masadan kaldır')))) : h('p', {}, 'Henüz kimse oturmadı.'),
       people.filter((p) => p.bot).length < MAX_BOTS && [h('p', { style: 'margin-top:12px' }, h('b', {}, 'Yoldaş ekle (bot)')), h('div.bar', {}, Object.keys(TYPES).filter((id) => !people.some((p) => p.char?.type === id)).map((id) => h('button.face', { title: TYPES[id].name, 'aria-label': `${TYPES[id].name} yoldaş olsun`, onclick: () => act('addbot', { type: id }) }, avatar(id))))]),
     fold('sahne', 'Sahne değiştir', h('div.scenes', {}, b.scenes.map((x, i) => h('button', { 'aria-current': String(x.id === sc.id), 'data-k': `s${x.id}`, onclick: () => x.id !== sc.id && act('scene', { id: x.id }) }, `${i + 1}. ${x.title}`)))),
     fold('gercek', 'Gecenin gerçeği', h('ul.dots', {}, b.secret.map((x) => h('li', {}, x)))),
@@ -627,12 +634,12 @@ function drawTale(me) {
         h('div.tales', { role: 'group', 'aria-label': 'Hikâye' }, tales.map(([key, name, text, len]) => h('button', { 'aria-pressed': String(a.story === key), 'data-k': `h${key}`, onclick: () => act('story', { key }) }, h('b', {}, name), h('span', {}, text), h('small', {}, len)))),
         h('div', {}, h('h3', {}, `Yanına kimi alıyorsun? (en fazla ${MAX_BOTS})`),
           h('div.faces', {}, free.map((id) => { const on = bots.includes(id); return h('button.face', { 'aria-pressed': String(on), 'data-k': `y${id}`, disabled: !on && bots.length >= MAX_BOTS, onclick: () => act('bots', { types: on ? bots.filter((x) => x !== id) : [...bots, id] }) }, avatar(id), h('small', {}, TYPES[id].name)); }))),
-        h('div.bar', {}, h('button.btn.big', { 'data-k': 'start', onclick: () => act('start') }, 'Geceyi başlat'), h('button.btn.quiet', { 'data-k': 'rnd', onclick: random }, 'Rastgele yoldaş'))];
+        h('div.bar.stick', {}, h('button.btn.big', { 'data-k': 'start', onclick: () => act('start') }, 'Geceyi başlat'), h('button.btn.quiet', { 'data-k': 'rnd', onclick: random }, 'Rastgele yoldaş'))];
     }
     if (a.phase === 'end') {
       return [talk(a.gm.key, a.gm.name, h('h2.fin', {}, a.end.title), h('p.big', {}, a.end.text)),
         a.end.sum ? h('dl.sum', {}, a.end.sum.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))) : h('ul.keep', {}, state.players.filter((p) => p.char).map((p) => h('li', {}, avatar(p.char.type), h('div', {}, h('b', {}, p.char.name), p.memories.map((m) => h(m.lost ? 'p.lost' : 'p', {}, m.text)))))),
-        h('div.bar', {}, a.end.key === 'onuc' && h('button.btn.big', { onclick: () => act('on13') }, '13 numaraya otur'), h(a.end.key === 'onuc' ? 'button.btn.quiet' : 'button.btn.big', { onclick: () => act('again') }, 'Yeni gece, yeni GM'))];
+        h('div.bar.stick', {}, a.end.key === 'onuc' && h('button.btn.big', { onclick: () => act('on13') }, '13 numaraya otur'), h(a.end.key === 'onuc' ? 'button.btn.quiet' : 'button.btn.big', { onclick: () => act('again') }, 'Yeni gece, yeni GM'))];
     }
     if (a.result) {
       const r = a.result;
@@ -644,17 +651,17 @@ function drawTale(me) {
     }
     if (!T && me.owed > 0) return [head, h('div.debt', { role: 'alert' }, h('h3', {}, 'Hesap doldu. Hangi anını bırakıyorsun?'), me.memories.map((m, i) => !m.lost && h('button', { onclick: () => act('forget', { index: i }) }, m.text)))];
     if (!T && me.can === 0) return [head, h('div.debt', { role: 'alert' }, h('h3', {}, 'Yere serildin. Pavyonda ölmek yasak.'), h('button', { onclick: () => act('getup') }, 'Kalk (3 Can, hesaba 3 yazılır)'))];
-    const b = a.beat, actor = crew.find((p) => p.id === pickUi.by), raw = TYPES[actor.char.type].stats, stats = T ? Object.fromEntries(Object.keys(STATS).map((k) => [k, raw[k] * 2])) : raw;
+    const b = a.beat, actor = crew.find((p) => p.id === pickUi.by), own = TYPES[actor.char.type].stats, stats = T ? Object.fromEntries(Object.keys(STATS).map((k) => [k, own[k] * 2])) : own;
     const choose = (extra) => { const c = pickUi.credit; Object.assign(pickUi, { credit: false, own: false }); act('choose', { n: a.n, by: actor.id, credit: c, ...extra }); };
     const idea = h('input', { maxlength: 160, 'data-k': 'idea', 'aria-label': 'Kendi fikrin', placeholder: 'Ne yapmak istiyorsun?' });
     return [head,
       b.aside && h('p.aside', {}, b.aside),
       talk(faceFor(b.who) ?? a.gm.key, b.who ?? a.gm.name, h('p.big', {}, b.text)),
-      crew.length > 1 && h('div.actor', { role: 'group', 'aria-label': 'Hamleyi kim yapsın' }, h('b', {}, 'Kim yapsın?'), crew.map((p) => h('button.face', { 'aria-pressed': String(p === actor), disabled: p.id === a.tired || p.can === 0, 'data-k': `k${p.id}`, title: p.id === a.tired ? 'Az önce oynadı, dinleniyor' : p.char.name, onclick: () => { pickUi.by = p.id; again(); } }, avatar(p.char.type), h('small', {}, p.id === me.id ? 'Sen' : p.char.name.split(' ')[0])))),
+      crew.length > 1 && h('div.actor', { role: 'group', 'aria-label': 'Hamleyi kim yapsın' }, h('b', {}, 'Kim yapsın?'), crew.map((p) => h('button.face', { 'aria-pressed': String(p === actor), disabled: p.id === a.tired || p.can === 0, 'data-k': `k${p.id}`, title: p.id === a.tired ? 'Az önce oynadı, dinleniyor' : p.char.name, onclick: () => { pickUi.by = p.id; again(); } }, avatar(p.char.type), h('small', {}, p.id === me.id ? 'Sen' : tr(shortName(p.char.type, p.char.name)).split(' ')[0])))),
       h('div.opts', {}, b.opts.map((o) => h('button.opt', { disabled: o.used || o.missing?.length > 0, 'data-k': `o${o.i}`, onclick: () => choose({ i: o.i }) },
-        h('span', {}, o.label), h('small', {}, o.used ? 'Denendi, olmadı' : o.missing?.length ? (T ? o.missing[0] : `Eksik: ${o.missing.join(', ')}`) : o.stat ? `${STATS[o.stat].name} ${sign(stats[o.stat] + (o.bonus ?? 0))}` : 'Zar yok, geri dönüş de yok'))),
+        h('span', {}, o.label), h('small', {}, o.used ? 'Denendi, olmadı' : o.missing?.length ? (T ? o.missing[0] : `Eksik: ${o.missing.join(', ')}`) : o.stat ? `${tr(STATS[o.stat].name)} ${sign(stats[o.stat] + (o.bonus ?? 0))}` : 'Zar yok, geri dönüş de yok'))),
         b.own && !pickUi.own && h('button.opt.mine', { 'data-k': 'own', onclick: () => { pickUi.own = true; again(); ui.tale.querySelector('[data-k=idea]').focus(); } }, h('span', {}, 'Benim başka bir fikrim var'), h('small', {}, 'Kendin yaz'))),
-      b.own && pickUi.own && h('div.own', {}, idea, h('div.bar', {}, Object.entries(STATS).map(([k, x]) => h('button.btn.quiet.small', { onclick: () => (idea.value.trim() ? choose({ i: -1, text: idea.value, stat: k }) : (idea.focus(), toast('Önce fikrini yaz.'))) }, `${x.name} ${sign(stats[k] + (b.moods?.[k] ?? 0))}`)))),
+      b.own && pickUi.own && h('div.own', {}, idea, h('div.bar', {}, Object.entries(STATS).map(([k, x]) => h('button.btn.quiet.small', { onclick: () => (idea.value.trim() ? choose({ i: -1, text: idea.value, stat: k }) : (idea.focus(), toast('Önce fikrini yaz.'))) }, `${tr(x.name)} ${sign(stats[k] + (b.moods?.[k] ?? 0))}`)))),
       !(T && T.ay === 0) && h('label.check', {}, h('input', { type: 'checkbox', checked: pickUi.credit, 'data-k': 'cr', onchange: (e) => { pickUi.credit = e.target.checked; } }), T ? 'Cesaret dublesi iç: iki zar at, iyisi sayılsın (Ayıklık −12)' : 'Hesaba yaz: üç zar at, en düşüğü sayma'),
       b.check && h('div', {}, h('button.btn.quiet.small', { 'data-k': 'chk', onclick: () => act('check', { n: a.n }) }, 'Adisyonu kontrol et')),
     ];
@@ -668,11 +675,11 @@ function drawThrow() {
   if (first) { lastRoll = r?.id ?? 0; return; }
   if (!r || r.id <= lastRoll) return;
   lastRoll = r.id;
-  if (ui.el.dataset.tab !== 'mid' && matchMedia('(max-width:1080px)').matches) toast(`${r.who}: ${r.total}. ${TIERS[r.tier]}`);
+  if (ui.el.dataset.tab !== 'mid' && matchMedia('(max-width:1080px)').matches) toast(`${tr(r.who)}: ${r.total}. ${tr(TIERS[r.tier])}`);
   ui.stage.querySelector('.throw')?.remove();
   const el = h('div.throw', { 'aria-hidden': 'true' },
     h('div.set', {}, r.dice.map((v, i) => r.d20 ? h(i === r.drop ? 'div.d20.drop' : 'div.d20', {}, String(v)) : h(i === r.drop ? 'div.die.drop' : 'div.die', {}, Array.from({ length: 9 }, (_, n) => (FACES[v].includes(n) ? h('i') : h('span')))))),
-    h(r.tier === 'fail' || r.tier === 'shame' ? 'div.after.bad' : 'div.after', {}, h('b', {}, `${r.total}, ${TIERS[r.tier]}`), h('span', {}, `${r.who} (${r.stat}). ${r.text}`)));
+    h(r.tier === 'fail' || r.tier === 'shame' ? 'div.after.bad' : 'div.after', {}, h('b', {}, `${r.total}, ${tr(TIERS[r.tier])}`), h('span', {}, `${tr(r.who)} (${r.stat}). ${r.text}`)));
   ui.stage.append(el);
   setTimeout(() => el.remove(), state.auto ? 2000 : 3000);
 }

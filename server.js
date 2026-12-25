@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomBytes, randomInt } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { en, toEnglish } from './en.js';
 import { STATS, TYPES, MAX_BOTS } from './public/types.js';
 import { INTRO, SECRET, SCENES, EVENTS, BAD_MOVES } from './story.js';
 import { makeAuto } from './oto.js';
@@ -169,7 +170,10 @@ function view(room, id) {
 }
 function broadcast(room) {
   room.touched = Date.now();
-  for (const s of streams.get(room.code) ?? []) s.res.write(`data: ${JSON.stringify(view(room, s.id))}\n\n`);
+  for (const s of streams.get(room.code) ?? []) {
+    const v = view(room, s.id);
+    s.res.write(`data: ${JSON.stringify(s.en ? toEnglish(v) : v)}\n\n`);
+  }
   save();
 }
 
@@ -314,8 +318,8 @@ const commonMoves = {
     need(text, 'Boş mesaj gönderilemez.');
     if (gm) {
       const as = clean(a.as, 32);
-      log(room, as ? { kind: 'say', who: as, npc: true, text } : { kind: 'story', text });
-    } else log(room, { kind: 'say', who: me.char?.name ?? me.name, type: me.char?.type, text });
+      log(room, as ? { kind: 'say', who: as, npc: true, text, raw: true } : { kind: 'story', text, raw: true });
+    } else log(room, { kind: 'say', who: me.char?.name ?? me.name, type: me.char?.type, text, raw: true });
     if (!gm) auto.reply(room, me, text);
   },
   dice(room, me, a, gm) {
@@ -369,7 +373,7 @@ export const forTests = { openSolo, act, view, rooms };
 /* ---------- HTTP ---------- */
 const FILES = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
-  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'], '/isimler.js': ['isimler.js', 'text/javascript'], '/ses.js': ['ses.js', 'text/javascript'], '/muzik.js': ['muzik.js', 'text/javascript'],
+  '/app.js': ['app.js', 'text/javascript'], '/maps.js': ['maps.js', 'text/javascript'], '/yardim.js': ['yardim.js', 'text/javascript'], '/isimler.js': ['isimler.js', 'text/javascript'], '/ceviri.js': ['ceviri.js', 'text/javascript'], '/dil.js': ['dil.js', 'text/javascript'], '/en.js': ['en.js', 'text/javascript'], '/ses.js': ['ses.js', 'text/javascript'], '/muzik.js': ['muzik.js', 'text/javascript'],
   '/types.js': ['types.js', 'text/javascript'], '/avatars.js': ['avatars.js', 'text/javascript'],
 };
 const HEAD = {
@@ -408,7 +412,7 @@ async function handle(req, res) {
     const { room, me } = auth(req);
     need([...(streams.get(room.code) ?? [])].filter((x) => x.id === me.id).length < MAX_STREAMS, 'Çok fazla sekme açık.', 429);
     res.writeHead(200, { ...HEAD, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' });
-    const s = { res, id: me.id, sid: uid() };
+    const s = { res, id: me.id, sid: uid(), en: req.headers['x-dil'] === 'en' };
     res.write(`event: hello\ndata: ${s.sid}\n\n`);
     if (!streams.has(room.code)) streams.set(room.code, new Set());
     streams.get(room.code).add(s);
@@ -489,7 +493,8 @@ export const server = http.createServer((req, res) => {
   handle(req, res).catch((e) => {
     if (!(e instanceof Bad)) console.error(e);
     if (res.headersSent) return res.end();
-    json(res, e.status ?? 500, { error: e instanceof Bad ? e.message : 'Pavyonda bir şey kırıldı. Tekrar dene.' });
+    const error = e instanceof Bad ? e.message : 'Pavyonda bir şey kırıldı. Tekrar dene.';
+    json(res, e.status ?? 500, { error: req.headers['x-dil'] === 'en' ? en(error) : error });
   });
 });
 server.listen(PORT, () => console.log(`Şafak Pavyonu açık: http://localhost:${server.address().port}`));

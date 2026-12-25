@@ -2,7 +2,7 @@
 import { TYPES, STATS, MAX_BOTS } from './public/types.js';
 import { SCENES, EVENTS } from './story.js';
 import { BEATS, ITEMS, ENDINGS, COSTS, OWN, PERSONAS, LINES, ADVICE } from './macera.js';
-import { makeNight } from './gece.js';
+import { makeNight, canImprovise } from './gece.js';
 
 export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, pick, chance, broadcast, isOpen, maxClock, d, uid }) {
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -136,7 +136,8 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
       need(!actor.owed, 'Önce bir anını bırakman gerek.');
       const beat = live(room), A = (t) => t.replaceAll('{A}', actor.char.name);
       let o, bonus = 0;
-      if (a.i === -1 && s.at !== 'final') {
+      if (a.i === -1) {
+        need(canImprovise(room) && s.at !== 'final', 'Bu anda kendi fikrine yer yok.');
         const idea = clean(a.text, 160);
         need(idea && Object.hasOwn(STATS, a.stat ?? ''), 'Fikrini yaz ve bir özellik seç.');
         o = { stat: a.stat, good: pick(OWN.good), bad: pick(OWN.bad), idea };
@@ -147,7 +148,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
         need((o.need ?? []).every((k) => s.items.includes(k)), 'Bunun için bir şey eksik.');
         bonus = o.perItem ? s.items.length - 2 : o.bonus ?? 0;
       }
-      log(room, { kind: 'say', who: actor.char.name, type: actor.char.type, text: o.idea ?? o.label, act: true });
+      log(room, { kind: 'say', who: actor.char.name, type: actor.char.type, text: o.idea ?? o.label, act: true, raw: !!o.idea });
       s.tired = actor.bot ? actor.id : null;
       if (!o.stat) return finish(room, o.end);
       const at = room.casts[s.scene].find((c) => c.name === beat.who);
@@ -216,7 +217,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     v.result = s.result && result;
     if (s.at !== null && !s.result) {
       const b = live(room);
-      v.beat = { text: b.text, who: b.who, aside: s.aside, own: s.at !== 'final', num: s.total - s.queue.length, total: s.total,
+      v.beat = { text: b.text, who: b.who, aside: s.aside, own: canImprovise(room) && s.at !== 'final', num: s.total - s.queue.length, total: s.total,
         opts: b.opts.map((o, i) => (Array.isArray(o) ? { stat: o[0], label: o[1] } : { stat: o.stat, label: o.label, bonus: o.perItem ? s.items.length - 2 : o.bonus, missing: o.need.filter((k) => !s.items.includes(k)).map((k) => ITEMS[k].name) }))
           .map((o, i) => ({ ...o, i, used: s.used.includes(i) })) };
     }

@@ -364,3 +364,12 @@ dl.sum{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px}dl
 .table>.alt{grid-area:alt;padding:0;font-size:14px;margin:-6px 0}.table>.alt a{min-height:26px}
 .help-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;flex:none}.help .repo{color:#8f2450}
 @media(max-width:1080px){.table>.alt{margin:-8px 0 0;background:var(--velvet)}.table>.alt a{min-height:30px}}
+
+/* Başlat düğmesi, liste uzun olsa da kartın altında hep görünür. */
+.tale:has(>.stick){display:flex;flex-direction:column}.tale:has(>.stick)>*{flex:none}
+.tale>.stick{position:sticky;bottom:0;z-index:2;margin:0 -18px;padding:10px 18px 14px;background:var(--paper);box-shadow:0 -10px 14px -8px #3b10291f}
+.tale:has(>.stick){padding-bottom:0;scroll-padding-bottom:84px}
+@media(max-width:560px){.tale>.stick{flex-wrap:nowrap;gap:8px;padding:9px 18px 12px}.tale>.stick .btn{font-size:16px;padding-inline:12px;flex:1 1 auto}}
+
+.alt .link{min-height:44px;padding:0 8px;color:var(--gold);font-size:inherit}.table>.alt .link{min-height:26px}@media(max-width:1080px){.table>.alt .link{min-height:30px}}
+.opts>.opt:last-child:nth-child(odd){grid-column:1/-1}

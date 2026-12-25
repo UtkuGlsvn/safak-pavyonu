@@ -6,7 +6,7 @@ export const HELP = {
       'Anlatılanı oku, "Kim yapsın?" kısmından kendini ya da bir yoldaşını seç.',
       'Bir seçeneğe bas. Yanındaki sayı zara eklenir, büyük olan iyidir.',
       'Yoldaşlar art arda iki tur oynayamaz.',
-      'Seçenekler sana uymadıysa "Benim başka bir fikrim var" ile kendin yaz.']],
+      'Masada başka oyuncu varsa "Benim başka bir fikrim var" ile kendi hamleni de yazabilirsin. Sonucu yine zar belirler.']],
     ['Zar (d20)', ['**15 ve üstü:** Oldu.', '**10 ile 14 arası:** Oldu ama hesaba bir satır daha eklenir.', '**9 ve altı:** Olmadı, bedeli var.', '**Zarda 20 ya da 1:** Efsane ya da rezalet, toplama bakılmaz.']],
     ['Göstergeler', [
       '**Ayıklık:** Her tur biraz düşer. 60\'tan sonra cesaretin artar ama kafan bulanır, adisyonu net okuyamazsın. Biterse sızarsın.',

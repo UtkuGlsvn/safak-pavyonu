@@ -28,6 +28,8 @@ Node.js 20 veya üstü yeterli, kurulacak paket yok.
 - `public/ses.js`: sesli sohbet (WebRTC). Ses sunucudan geçmez; mikrofon için HTTPS ya da localhost gerekir
 - `public/muzik.js`: tarayıcıda üretilen özgün müzik
 - `public/yardim.js`: oyun içi yardım metinleri
+- `en.js`, `public/en.js`: İngilizce sözlükler. Sır içeren hikâye metinleri yalnızca sunucudakinde durur
+- `public/ceviri.js`, `public/dil.js`: çeviri motoru ve dil seçimi (herkes kendi ekranının dilini seçer)
 - `GM-METNI.md`: aynı geceyi bir yapay zekâ sohbetinde oynatmak için metin (site kullanmaz)
 - `server.js`: odalar, zarlar, yetkiler, canlı güncelleme
 - `public/app.js`, `public/style.css`: arayüz

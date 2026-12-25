@@ -131,6 +131,26 @@ test('aynı karakter iki kişiye verilmez, bottan devralınır', async () => {
   assert.ok(!all[0].bot);
 });
 
+test('kendi fikrin tek başına kapalı, ikinci oyuncu oturunca açık', () => {
+  for (const key of ['adisyon', '0333']) {
+    const { room, me } = forTests.openSolo('Tek');
+    const go = (a) => forTests.act(room, me, false, a), view = () => forTests.view(room, me.id).auto;
+    go({ move: 'character', type: 'falci' });
+    go({ move: 'bots', types: ['zumrut'] });
+    go({ move: 'story', key });
+    go({ move: 'start' });
+    if (view().result) go({ move: 'next', n: view().n });
+    const idea = () => go({ move: 'choose', n: view().n, i: -1, text: 'fikrim', stat: 'kafa', by: me.id });
+    assert.equal(view().beat.own, false);
+    assert.throws(idea, /kendi fikrine yer yok/);
+    room.players.push({ ...structuredClone(me), id: 'ikinci', token: 'ikinci', char: { ...me.char, type: 'memur', name: 'Nermin Hanım' } });
+    assert.equal(view().beat.own, true);
+    idea();
+    assert.ok(view().result);
+    forTests.rooms.delete(room.code);
+  }
+});
+
 test('otomatik GM yüzlerce geceyi takılmadan bitirir', () => {
   const ends = {}, gms = new Set();
   for (let g = 0; g < 1500; g++) {
@@ -248,6 +268,17 @@ test('sesli sohbet: sinyal yalnızca aynı masada, seste olanlar arasında gider
   await new Promise((ok) => setTimeout(ok, 50));
   assert.equal((await state(gm.token)).voice.length, 1, 'bağlantısı kopan sesten düşer');
   a.ac.abort(); c.ac.abort();
+});
+
+test('İngilizce: hikâye metinlerinin hepsi çevrili, oyuncunun yazdığı olduğu gibi kalır', async () => {
+  const { DICT, toEnglish } = await import('../en.js');
+  const missing = [], walk = (v) => {
+    if (typeof v === 'string') { if (/\s/.test(v) && !(v in DICT)) missing.push(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  for (const f of ['story', 'adisyon', 'macera', 'public/types']) walk({ ...(await import(`../${f}.js`)) });
+  assert.deepEqual(missing, []);
+  const v = toEnglish({ log: [{ who: 'Can', text: 'Tertemiz.', raw: true }, { who: 'Can', text: 'Tertemiz.' }] });
+  assert.deepEqual(v.log.map((l) => l.text), ['Tertemiz.', 'Clean.']);
 });
 
 test('sağlık kontrolü çalışır, masa açma sınırlanır', async () => {

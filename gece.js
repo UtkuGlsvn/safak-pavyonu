@@ -7,6 +7,9 @@ const clamp = (n) => Math.max(0, Math.min(100, n));
 const tl = (n) => `${Math.round(n).toLocaleString('tr-TR')} TL`;
 const TURNS = 9, START = 18000, SHOT = 12;
 
+// Yazılan fikri okuyan bir GM yok, sonuç zardan gelir. Bu yüzden yalnızca okuyacak başka bir oyuncu varken açılır.
+export const canImprovise = (room) => room.players.filter((p) => p.char && !p.bot).length > 1;
+
 export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuffle, persona, bots, has, say, react, uid }) {
   const total = (s) => s.bill.reduce((a, x) => a + x.tl, 0);
   const live = (s) => (s.at === 'final' ? NIGHT.final : typeof s.at === 'number' ? NIGHT.pool[s.at] : NIGHT[s.at]);
@@ -87,7 +90,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     let o, name;
     if (a.i === -1) {
       const idea = clean(a.text, 160);
-      need(!beat.forced && s.at !== 'final', 'Bu anda kendi fikrine yer yok.');
+      need(canImprovise(room) && !beat.forced && s.at !== 'final', 'Bu anda kendi fikrine yer yok.');
       need(idea && Object.hasOwn(STATS, a.stat ?? ''), 'Fikrini yaz ve bir özellik seç.');
       o = { stat: a.stat, good: pick(OWN.good), gf: { it: 8, ef: -6 }, bad: pick(OWN.bad), bf: { it: -7, tl: 1500 } }; name = idea;
     } else {
@@ -96,7 +99,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
       if (s.at === 'final') { need(!missing(s, raw), 'Bunu şu an yapamazsın.'); o = raw; } else o = { stat: raw[0], label: raw[1], good: raw[2], gf: raw[3], bad: raw[4], bf: raw[5] };
       name = o.label;
     }
-    log(room, { kind: 'say', who: actor.char.name, type: actor.char.type, text: name, act: true });
+    log(room, { kind: 'say', who: actor.char.name, type: actor.char.type, text: name, act: true, raw: a.i === -1 });
     s.tired = actor.bot ? actor.id : null;
     if (o.id === 'onuc') return finish(room, 'onuc');
     if (o.id === 'ode') { s.cep -= total(s); return finish(room, s.cep < 1500 ? 'simit' : s.it >= 75 ? 'helal' : 'odedi'); }
@@ -174,7 +177,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     if (s.phase === 'end') return { ...v, end: { key: s.end, ...NIGHT_ENDS[s.end], text: s.endText, sum: s.sum } };
     if (s.result) { const { end, ...r } = s.result; return { ...v, result: r }; }
     const b = live(s);
-    return { ...v, beat: { text: s.text, who: b.who, aside: s.aside, own: !b.forced && s.at !== 'final', forced: !!b.forced, check: !b.forced && s.at !== 'final' && s.turn - s.checked >= 3,
+    return { ...v, beat: { text: s.text, who: b.who, aside: s.aside, own: canImprovise(room) && !b.forced && s.at !== 'final', forced: !!b.forced, check: !b.forced && s.at !== 'final' && s.turn - s.checked >= 3,
       opts: b.opts.map((o, i) => { const [stat, label] = Array.isArray(o) ? o : [o.stat, o.label]; const m = Array.isArray(o) ? null : missing(s, o); return { i, stat, label, used: s.used.includes(i), missing: m ? [m] : [], bonus: stat ? mood(s, stat) - (o.id === 'kac' ? 3 : 0) : 0 }; }), moods: Object.fromEntries(Object.keys(STATS).map((k) => [k, mood(s, k)])) } };
   }
   return { start, choose, next, check, view };
