@@ -49,6 +49,11 @@ const ICONS = {
   fis: 'M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500L6 21zM9 8h6M9 12h6',
   kopya: 'M9 9h10v11H9zM5 15V4h10',
   tamam: 'M5 13l4 4L19 7',
+  buyut: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
+  kucult: 'M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7',
+  bilgi: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.600v.1',
+  kapa: 'M14 6l-6 6 6 6M19 5v14',
+  ac: 'M10 6l6 6-6 6M5 5v14',
   soru: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.800v.1',
   zar: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8.500 8.500v.1M15.500 8.500v.1M12 12v.1M8.500 15.500v.1M15.500 15.500v.1',
   mik: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7',
@@ -247,7 +252,6 @@ function create() {
   create.sync = () => { if (holder(type) && !busy) { type = Object.keys(TYPES).find((id) => !holder(id)); drawSheet(); } drawCards(); };
 }
 
-const repoLink = (cls, ...text) => h(`a${cls}`, { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'Projenin GitHub sayfası, yeni sekmede açılır' }, icon('kod'), ...text);
 // Düğmede öbür dilin adı yazar.
 const langBtn = (cls) => h(`button${cls}`, { type: 'button', 'data-k': 'lang', lang: lang === 'en' ? 'tr' : 'en', onclick: switchLang }, lang === 'en' ? 'Türkçe' : 'English');
 const footer = () => h('footer.alt', {}, h('a', { href: REPO, target: '_blank', rel: 'noopener', 'aria-label': 'utkuglsvn, projenin kodu, yeni sekmede açılır' }, 'utkuglsvn', h('span', { 'aria-hidden': 'true' }, '→'), icon('kod'), 'kod'), langBtn('.link'));
@@ -270,7 +274,7 @@ function help() {
     h('div.help-in', {}, h('h2', { id: 'yardim-baslik' }, 'Nasıl oynanır?'),
       h('div.now', {}, h('b', {}, 'Şimdi ne yapmalısın?'), h('p', {}, nextStep(state))),
       keys.length > 1 && tabs, body,
-      h('div.help-end', {}, h('button.btn', { type: 'button', autofocus: true, onclick: () => d.close() }, 'Anladım'), repoLink('.repo', 'Açık kaynak: GitHub'))));
+      h('div.help-end', {}, h('button.btn', { type: 'button', autofocus: true, onclick: () => d.close() }, 'Anladım'))));
   show(keys[0]);
   document.body.append(d);
   d.showModal();
@@ -289,7 +293,9 @@ function build() {
   const clip = s('clipPath', { id: 'yuz' }, s('circle', { cx: 50, cy: 50, r: 50 })), frame = s('clipPath', { id: 'cerceve' }, s('rect', { width: 1000, height: 640, rx: 34 }));
   u.bg.setAttribute('clip-path', 'url(#cerceve)');
   u.svg = s('svg', { viewBox: '0 0 1000 640', role: 'group', 'aria-label': 'Sahne haritası' }, s('defs', {}, clip, frame), u.bg, u.layer);
-  u.stage = h('div.stage', {}, u.svg, u.info);
+  u.zoom = u.tale && h('button.zoom', { type: 'button', onclick: () => zoomMap() });
+  u.stage = h('div.stage', { onkeydown: (e) => { if (e.key === 'Escape' && !u.pin) zoomMap(false, u); } }, u.svg, u.zoom, u.info);
+  if (u.zoom) zoomMap(false, u);
   watchMap(u);
   u.scroll = h('div.log', { tabindex: '0', 'aria-label': 'Oyun günlüğü' }, h('h2', {}, `MASA ${state.code}`), u.log);
   const text = h('input', { name: 'text', maxlength: 600, autocomplete: 'off', placeholder: gm ? 'Anlat ya da konuş' : 'Bir şey söyle', 'aria-label': 'Mesaj' });
@@ -366,17 +372,32 @@ function watchMap(u) {
     if (!k) return;
     u.svg.style.setProperty('--k', Math.min(2, Math.max(1, 11.5 / (17 * k))).toFixed(2));
     u.svg.classList.toggle('mini', k < 0.33);
+    u.stage.style.setProperty('--yari', `${500 * k}px`);
   }).observe(u.stage);
   const spot = (e) => e.target.closest?.('.tok,.spot');
   u.svg.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !u.pin) showInfo(spot(e)); });
   u.svg.addEventListener('pointerleave', () => { if (!u.pin) showInfo(null); });
   u.svg.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) showInfo(spot(e)); });
   u.svg.addEventListener('focusout', () => { u.pin = null; showInfo(null); });
-  u.svg.addEventListener('click', (e) => { const g = spot(e); if (!g?.classList.contains('mine')) pinInfo(g); });
+  // Küçük haritada her dokunuş büyütür. Büyükken kişiler bilgi açar, boş yer küçültür.
+  u.svg.addEventListener('click', (e) => {
+    const g = spot(e); if (g?._drag) return;
+    if (u.zoom && !u.big) return zoomMap(true);
+    if (!g && u.big && !u.pin) return zoomMap(false);
+    if (!g?.classList.contains('mine')) pinInfo(g);
+  });
   u.svg.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') pinInfo(null);
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pinInfo(spot(e)); }
   });
+}
+function zoomMap(on = !ui.big, u = ui) {
+  if (!u.zoom) return;
+  u.big = on; u.stage.classList.toggle('buyuk', on);
+  const t = on ? 'Haritayı küçült' : 'Haritayı büyüt';
+  u.zoom.title = tr(t); u.zoom.setAttribute('aria-label', tr(t)); u.zoom.setAttribute('aria-expanded', String(on));
+  u.zoom.replaceChildren(icon(on ? 'kucult' : 'buyut'));
+  if (u === ui) { u.pin = null; showInfo(null); }
 }
 function pinInfo(g) { ui.pin = g && ui.pin !== g ? g : null; showInfo(ui.pin); }
 function infoOf(g) {
@@ -455,7 +476,7 @@ function drag(g, id) {
   const end = async (e, ok) => {
     if (!from) return;
     from = null;
-    if (!g._drag) { if (ok) pinInfo(g); return; }
+    if (!g._drag) { if (ok && (!ui.zoom || ui.big)) pinInfo(g); return; }
     const p = at(e);
     if (ok) await act('move', { id, ...p });
     g._drag = false; if (ui?.tokens) drawMap();
@@ -545,28 +566,38 @@ function drawLog() {
   if (fresh && near) box.scrollTop = box.scrollHeight;
 }
 
+// Kart: bölümler tek tek, geniş ekranda panelin tamamı kapanır. Tercih tarayıcıda kalır.
+const FOLDS = `${KEY}-kart`;
+const shut = new Set((() => { try { return JSON.parse(localStorage.getItem(FOLDS)); } catch { return null; } })() ?? ['dert', 'ani', 'cep']);
+const setShut = (id, on) => { if (shut.has(id) === on) return; if (on) shut.add(id); else shut.delete(id); try { localStorage.setItem(FOLDS, JSON.stringify([...shut])); } catch { /* özel pencere */ } };
+const slimCard = () => ui.left.parentElement.classList.toggle('slim', shut.has('kart') && !ui.gm);
 function drawCard(me) {
+  slimCard();
+  const part = (id, title, ...kids) => h('details', { open: !shut.has(id), ontoggle: (e) => setShut(id, !e.target.open) }, h('summary', { 'data-k': `f${id}` }, title), h('div', {}, kids));
+  const slide = (on) => { setShut('kart', on); slimCard(); ui.left.querySelector(on ? '.kart-ac' : '.shrink').focus(); };
   const t = TYPES[me.char.type];
   const stuck = me.can === 0 || me.owed > 0;
   const { online, ...mine } = me;
   const night = isNight();
   paint(ui.left, [mine, state.clues, credit, night, state.auto?.phase], () => [
+    h('button.kart-ac', { type: 'button', 'data-k': 'grow', title: 'Kartını aç', 'aria-label': 'Kartını aç', onclick: () => slide(false) }, icon('ac'), avatar(me.char.type, '', me.can === 0 ? 'down' : ''), !night && h('span', {}, pips(me.can, 5, '.tiny'), pips(me.hesap, 6, '.tiny.h'))),
+    h('button.shrink', { type: 'button', 'data-k': 'shrink', title: 'Kartı küçült', 'aria-label': 'Kartı küçült', onclick: () => slide(true) }, icon('kapa')),
     h('div.who', { c: t.color }, avatar(me.char.type, '.big', me.can === 0 ? 'down' : ''), h('div', {}, h('h2', {}, me.char.name), h('small', {}, t.job))),
     !state.auto && me.owed > 0 && h('div.debt', { role: 'alert' }, h('h3', {}, 'Hesap doldu'), 'Hangi anını bırakıyorsun?', me.memories.map((m, i) => !m.lost && h('button', { onclick: () => act('forget', { index: i }) }, m.text))),
     !state.auto && me.can === 0 && h('div.debt', { role: 'alert' }, h('h3', {}, 'Yere serildin'), h('button', { onclick: () => act('getup') }, 'Kalk (3 Can, hesaba 3 yazılır)')),
     !night && h('section', {}, h('div.meter', {}, h('b', {}, 'Can'), pips(me.can, 5), h('b', {}, 'Hesap'), pips(me.hesap, 6, '.h'))),
-    state.auto ? h('section', {}, h('h3', {}, 'Özelliklerin'), h('div.mods', {}, Object.entries(STATS).map(([k, x]) => h('span', {}, h('b', {}, sign(t.stats[k] * (night ? 2 : 1))), x.name)))) : h('section', {}, h('h3', {}, 'Zar at'),
-      h('label.check.credit', {}, h('input', { type: 'checkbox', checked: credit, 'data-k': 'credit', onchange: (e) => { credit = e.target.checked; } }), 'Hesaba yaz: üç zar at, en düşüğü sayma'),
+    state.auto ? part('ozellik', 'Özelliklerin', h('div.mods', {}, Object.entries(STATS).map(([k, x]) => h('span', {}, h('b', {}, sign(t.stats[k] * (night ? 2 : 1))), x.name)))) : h('section', {}, h('h3', {}, 'Zar at'),
+      h('label.check.credit', {}, h('input', { type: 'checkbox', checked: credit, 'data-k': 'credit', onchange: (e) => { credit = e.target.checked; } }), 'Hesaba yaz: üç zar at, en düşüğü sayma'), creditInfo(false),
       h('div.rolls', {}, Object.entries(STATS).map(([k, x]) => h('button', { disabled: stuck, 'data-k': k, onclick: async () => {
         const c = credit; credit = false;
         ui.left.querySelector('[data-k=credit]').checked = false;
         await act('roll', { stat: k, credit: c });
       } }, h('b', {}, x.name), h('em', {}, sign(t.stats[k])), h('small', {}, x.hint))))),
-    h('section', {}, h('h3', {}, t.skill.name), h('p', {}, t.skill.text), state.auto && h('p.hint', {}, night ? 'Gecede bir kez. Efkarı 15 azaltır, itibarı 5 artırır.' : 'Hesabından bir çizgi siler. Hesabın boşsa 1 Can verir.'),
+    part('yetenek', t.skill.name, h('p', {}, t.skill.text), state.auto && h('p.hint', {}, night ? 'Gecede bir kez. Efkarı 15 azaltır, itibarı 5 artırır.' : 'Hesabından bir çizgi siler. Hesabın boşsa 1 Can verir.'),
       h('button.btn.quiet.small', { style: 'margin-top:8px', disabled: me.skillUsed || (night && state.auto.phase !== 'play'), 'data-k': 'skill', onclick: () => act('skill') }, me.skillUsed ? (night ? 'Bu gece kullandın' : 'Bu sahnede kullandın') : 'Yeteneği kullan')),
-    h('section', {}, h('h3', {}, 'Derdin'), h('p', {}, t.dert)),
-    h('section', {}, h('h3', {}, 'Anıların'), night && h('p.hint', {}, 'Efkar basınca aklına bunlar gelir.'), h('ul.mems', {}, me.memories.map((m) => h(m.lost ? 'li.lost' : 'li', {}, m.text)))),
-    h('section', {}, h('h3', {}, 'Cebindeki'), h('p', {}, t.item)),
+    part('dert', 'Derdin', h('p', {}, t.dert)),
+    part('ani', 'Anıların', night && h('p.hint', {}, 'Efkar basınca aklına bunlar gelir.'), h('ul.mems', {}, me.memories.map((m) => h(m.lost ? 'li.lost' : 'li', {}, m.text)))),
+    part('cep', 'Cebindeki', h('p', {}, t.item)),
     !state.auto && state.clues.length > 0 && h('section', {}, h('h3', {}, 'Bulduğunuz ipuçları'), h('ul.mems', {}, state.clues.map((c) => h('li', {}, h('span', {}, h('b', {}, `${c.title}. `), c.text))))),
   ]);
 }
@@ -612,6 +643,11 @@ function drawBook() {
 }
 
 /* ---------- otomatik GM ---------- */
+// "Hesaba yaz" ve "Cesaret dublesi" ne yapar?
+const creditInfo = (shot) => h('details.nedir', {}, h('summary', { 'data-k': 'info', title: 'Bu ne işe yarıyor?', 'aria-label': 'Bu ne işe yarıyor?' }, icon('bilgi')),
+  h('div', {}, (shot ? ['Duble içersen yirmi yüzlü zarı iki kez atarsın ve büyük olanı sayılır. Sayısı düşük ya da kaçırmak istemediğin bir seçenekte işe yarar.', 'Bedeli 12 ayıklık ve adisyona 900 TL. Hamle tutmasa da ödersin. İşaret yalnızca bu hamle için geçerlidir.']
+    : ['Normalde iki zar atılıp toplanır. Bunu işaretlersen üç zar atarsın ve en düşüğü sayılmaz, yani iyi sonuç ihtimalin artar. Örnek: 2, 4 ve 5 gelirse 2 silinir, 9 kalır.', 'Bedeli hesabına bir çizgi. Hesabın 6 çizgi olunca bir anını bırakırsın. İşaret yalnızca bu hamle için geçerlidir.']).map((x) => h('p', {}, x))));
+let pastOpen = false;
 const pickUi = { by: null, credit: false, own: false };
 function drawTale(me) {
   const a = state.auto;
@@ -623,7 +659,9 @@ function drawTale(me) {
     const talk = (key, name, ...kids) => h('div.talk', {}, avatar(key), h('div', {}, name && h('b.name', {}, name), kids));
     const T = a.table;
     const head = a.phase === 'play' && h('div.trail', {}, h('span', { role: 'img', 'aria-label': `Sahne ${a.step} / ${a.steps}` }, Array.from({ length: a.steps }, (_, i) => h(i < a.step - 1 ? 'i.done' : i === a.step - 1 ? 'i.now' : 'i'))),
-      a.items?.map((x) => h('span.item', { title: x.text }, x.name)));
+      a.goal && h('span.goal', {}, h('b', {}, 'Amaç:'), ' ', a.goal), a.items?.map((x) => h('span.item', { title: x.text }, x.name)),
+      a.past && a.beat && h('details.past', { open: pastOpen, ontoggle: (e) => { pastOpen = e.target.open; } }, h('summary', { 'data-k': 'past' }, h('b', {}, 'Önceki olay')),
+        h('div', {}, h('p', {}, a.past.text), h('p', {}, h('b', {}, `${tr(a.past.by)}: `), a.past.act.raw ? raw(a.past.act.text) : a.past.act.text), h('p', {}, h(`b.t-${a.past.tier}`, {}, `${tr(TIERS[a.past.tier])} `), a.past.result))));
 
     if (a.phase === 'lobby') {
       const bots = crew.filter((p) => p.bot).map((p) => p.char.type);
@@ -638,6 +676,7 @@ function drawTale(me) {
     }
     if (a.phase === 'end') {
       return [talk(a.gm.key, a.gm.name, h('h2.fin', {}, a.end.title), h('p.big', {}, a.end.text)),
+        a.end.later?.length > 0 && h('div.later', {}, h('h3', {}, 'Sonra ne oldu?'), a.end.later.map((x) => h('p', {}, x))),
         a.end.sum ? h('dl.sum', {}, a.end.sum.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))) : h('ul.keep', {}, state.players.filter((p) => p.char).map((p) => h('li', {}, avatar(p.char.type), h('div', {}, h('b', {}, p.char.name), p.memories.map((m) => h(m.lost ? 'p.lost' : 'p', {}, m.text)))))),
         h('div.bar.stick', {}, a.end.key === 'onuc' && h('button.btn.big', { onclick: () => act('on13') }, '13 numaraya otur'), h(a.end.key === 'onuc' ? 'button.btn.quiet' : 'button.btn.big', { onclick: () => act('again') }, 'Yeni gece, yeni GM'))];
     }
@@ -645,7 +684,7 @@ function drawTale(me) {
       const r = a.result;
       return [head, h(r.tier ? 'div.outcome.wait' : 'div.outcome', {},
         r.tier ? talk(r.type, null, h(`b.tier.t-${r.tier}`, {}, TIERS[r.tier]), h('p.big', {}, r.text), r.fx.length > 0 && h('div.fx', {}, r.fx.map((x) => h('span', {}, x))))
-          : talk(a.gm.key, a.gm.name, h('p.big', {}, r.text)),
+          : talk(a.gm.key, a.gm.name, r.link && h('p.bridge', {}, r.link), h('p.big', {}, r.text)),
         r.quip && h('p.quip', {}, avatar(a.gm.key, '.lil'), r.quip),
         h('div.bar', {}, h('button.btn.big', { 'data-k': 'next', onclick: () => act('next', { n: a.n }) }, r.retry ? (['fail', 'shame'].includes(r.tier) && !r.check ? 'Bir daha dene' : 'Masaya dön') : 'Devam et')))];
     }
@@ -656,13 +695,14 @@ function drawTale(me) {
     const idea = h('input', { maxlength: 160, 'data-k': 'idea', 'aria-label': 'Kendi fikrin', placeholder: 'Ne yapmak istiyorsun?' });
     return [head,
       b.aside && h('p.aside', {}, b.aside),
-      talk(faceFor(b.who) ?? a.gm.key, b.who ?? a.gm.name, h('p.big', {}, b.text)),
+      talk(faceFor(b.who) ?? a.gm.key, b.who ?? a.gm.name, b.link && h('p.bridge', {}, b.link), h('p.big', {}, b.text)),
+      b.recall && h(b.edge > 0 ? 'p.gecmis' : 'p.gecmis.eksi', {}, h('b', {}, `${tr('Geçmişten')} ${sign(b.edge)}`), ' ', b.recall),
       crew.length > 1 && h('div.actor', { role: 'group', 'aria-label': 'Hamleyi kim yapsın' }, h('b', {}, 'Kim yapsın?'), crew.map((p) => h('button.face', { 'aria-pressed': String(p === actor), disabled: p.id === a.tired || p.can === 0, 'data-k': `k${p.id}`, title: p.id === a.tired ? 'Az önce oynadı, dinleniyor' : p.char.name, onclick: () => { pickUi.by = p.id; again(); } }, avatar(p.char.type), h('small', {}, p.id === me.id ? 'Sen' : tr(shortName(p.char.type, p.char.name)).split(' ')[0])))),
       h('div.opts', {}, b.opts.map((o) => h('button.opt', { disabled: o.used || o.missing?.length > 0, 'data-k': `o${o.i}`, onclick: () => choose({ i: o.i }) },
-        h('span', {}, o.label), h('small', {}, o.used ? 'Denendi, olmadı' : o.missing?.length ? (T ? o.missing[0] : `Eksik: ${o.missing.join(', ')}`) : o.stat ? `${tr(STATS[o.stat].name)} ${sign(stats[o.stat] + (o.bonus ?? 0))}` : 'Zar yok, geri dönüş de yok'))),
+        h('span', {}, o.label), h(o.stat && !o.used && !o.missing?.length ? 'small.zarli' : 'small', {}, o.stat && !o.used && !o.missing?.length && icon('zar'), o.used ? 'Denendi, olmadı' : o.missing?.length ? (T ? o.missing[0] : `Eksik: ${o.missing.join(', ')}`) : o.stat ? `${tr(STATS[o.stat].name)} ${sign(stats[o.stat] + (o.bonus ?? 0))}` : 'Zar yok, geri dönüş de yok'))),
         b.own && !pickUi.own && h('button.opt.mine', { 'data-k': 'own', onclick: () => { pickUi.own = true; again(); ui.tale.querySelector('[data-k=idea]').focus(); } }, h('span', {}, 'Benim başka bir fikrim var'), h('small', {}, 'Kendin yaz'))),
       b.own && pickUi.own && h('div.own', {}, idea, h('div.bar', {}, Object.entries(STATS).map(([k, x]) => h('button.btn.quiet.small', { onclick: () => (idea.value.trim() ? choose({ i: -1, text: idea.value, stat: k }) : (idea.focus(), toast('Önce fikrini yaz.'))) }, `${tr(x.name)} ${sign(stats[k] + (b.moods?.[k] ?? 0))}`)))),
-      !(T && T.ay === 0) && h('label.check', {}, h('input', { type: 'checkbox', checked: pickUi.credit, 'data-k': 'cr', onchange: (e) => { pickUi.credit = e.target.checked; } }), T ? 'Cesaret dublesi iç: iki zar at, iyisi sayılsın (Ayıklık −12)' : 'Hesaba yaz: üç zar at, en düşüğü sayma'),
+      !(T && T.ay === 0) && h('div.risk', {}, h('label.check', {}, h('input', { type: 'checkbox', checked: pickUi.credit, 'data-k': 'cr', onchange: (e) => { pickUi.credit = e.target.checked; } }), T ? 'Cesaret dublesi iç: iki zar at, iyisi sayılsın (Ayıklık −12)' : 'Hesaba yaz: üç zar at, en düşüğü sayma'), creditInfo(!!T)),
       b.check && h('div', {}, h('button.btn.quiet.small', { 'data-k': 'chk', onclick: () => act('check', { n: a.n }) }, 'Adisyonu kontrol et')),
     ];
   });

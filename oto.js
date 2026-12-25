@@ -2,6 +2,7 @@
 import { TYPES, STATS, MAX_BOTS } from './public/types.js';
 import { SCENES, EVENTS } from './story.js';
 import { BEATS, ITEMS, ENDINGS, COSTS, OWN, PERSONAS, LINES, ADVICE } from './macera.js';
+import { ROUTE, GOALS, OPENING, CROSSING, GATHERED, LINKS } from './baglar.js';
 import { makeNight, canImprovise } from './gece.js';
 
 export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor, settle, need, clean, pick, chance, broadcast, isOpen, maxClock, d, uid }) {
@@ -51,9 +52,11 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     const src = BEATS[s.scene];
     const free = src.pool.map((b, i) => (b.yok && has(room, b.yok) ? -1 : i)).filter((i) => i >= 0);
     s.queue = [...shuffle(free).slice(0, 2), 'key', ...(src.final ? ['final'] : [])];
-    s.total = s.queue.length; s.at = null; s.aside = null;
+    s.total = s.queue.length; s.at = null; s.aside = null; s.event = false;
+    const link = s.step ? CROSSING[s.scene][s.last?.good ? 0 : 1] : OPENING[s.from13 ? 1 : 0];
     const text = SCENES.find((x) => x.id === s.scene).read;
-    s.result = { kind: 'read', text };
+    s.result = { kind: 'read', link, text };
+    log(room, { kind: 'story', text: link });
     log(room, { kind: 'story', text });
     const b = pick(bots(room));
     if (b && chance(0.6)) say(room, b, pick(LINES[b.char.type].chat), 3500);
@@ -61,12 +64,16 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
   function openBeat(room) {
     const s = room.auto, p = persona(room);
     s.at = s.queue.shift(); s.used = []; s.n++; s.result = null; s.aside = null;
-    if (s.at !== 'final' && chance(p.event)) {
+    s.link = s.at === 'final' ? GATHERED[s.items.length >= 4 ? 0 : s.items.length >= 2 ? 1 : 2] : typeof s.last?.at === 'number' && s.last.scene === s.scene ? LINKS[s.scene][s.last.at].after[s.last.good ? 0 : 1] : null;
+    // Rastgele olay sahnede en çok bir kez gelir ve kilit anların önüne geçmez.
+    if (typeof s.at === 'number' && !s.event && chance(p.event)) {
+      s.event = true;
       if (!room.deck?.length) room.deck = EVENTS.map((_, i) => i);
       s.aside = EVENTS[room.deck.splice(Math.floor(Math.random() * room.deck.length), 1)[0]];
       log(room, { kind: 'event', text: s.aside });
     }
     const b = live(room);
+    if (s.link) log(room, { kind: 'story', text: s.link });
     log(room, { kind: 'story', text: b.text });
     const buddy = pick(bots(room).filter((x) => x.id !== s.tired));
     if (buddy && s.at !== 'final' && chance(0.45)) {
@@ -81,6 +88,8 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     if (key === 'ifsa') for (const p of people) { const m = p.memories.find((x) => x.lost); if (m) m.lost = false; }
     for (const p of people) p.owed = 0;
     s.phase = 'end'; s.end = key; s.result = null;
+    // Baştan başlayan ya da kimliğini kaybeden bir gecenin sonrası olmaz.
+    s.later = ['basa', 'personel'].includes(key) ? [] : shuffle(s.trace ?? []).slice(0, 4).map((x) => LINKS[x.scene][x.at].later[x.good ? 0 : 1]);
     log(room, { kind: 'scene', text: ENDINGS[key].title, sub: 'Gecenin sonu' });
     log(room, { kind: 'story', text: ENDINGS[key].text });
     const b = pick(bots(room));
@@ -111,7 +120,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     on13(room, me) {
       need(room.auto.phase === 'end' && room.auto.end === 'onuc', 'O masaya herkes oturamaz.');
       moves.again(room);
-      room.auto.story = '0333';
+      room.auto.story = '0333'; room.auto.from13 = true;
       moves.start(room, me);
     },
     start(room, me) {
@@ -121,7 +130,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
         log(room, { kind: 'say', who: room.gm.name, face: room.auto.gm, text: persona(room).hi });
         return night.start(room);
       }
-      Object.assign(room.auto, { phase: 'play', step: 0, items: [], tired: null, route: ['salon', ...shuffle(['kulis', 'vestiyer', 'hamam']), 'dolmus', 'tumulus'] });
+      Object.assign(room.auto, { phase: 'play', step: 0, items: [], tired: null, route: ROUTE, trace: [], last: null, past: null });
       log(room, { kind: 'say', who: room.gm.name, face: room.auto.gm, text: persona(room).hi });
       openScene(room);
     },
@@ -180,6 +189,9 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
       // Önemli anlarda başarısızlık yolu kapatmaz, kalan seçeneklerle bir daha denenir.
       const retry = !good && (s.at === 'final' || (prize && a.i >= 0 && s.used.length < beat.opts.length));
       s.result = { kind: 'roll', tier, text, fx, who: actor.char.name, type: actor.char.type, quip: pick(p[good ? 'good' : 'bad']), retry, end: good ? o.end : undefined };
+      s.last = { scene: s.scene, at: s.at, good };
+      if (typeof s.at === 'number') (s.trace ??= []).push(s.last);
+      s.past = { text: beat.text, who: beat.who, by: actor.char.name, act: { text: o.idea ?? o.label, raw: !!o.idea }, tier, result: text };
       log(room, { kind: 'story', text });
       settle(room);
       react(room, actor, good);
@@ -192,7 +204,7 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
       if (s.result.end) return finish(room, s.result.end);
       if (h.length && h.every((p) => p.memories.every((m) => m.lost))) return finish(room, 'personel');
       if (room.clock >= maxClock) return finish(room, 'basa');
-      if (s.result.retry) { s.result = null; s.aside = null; s.n++; return; }
+      if (s.result.retry) { s.result = null; s.aside = null; s.link = null; s.n++; return; }
       if (s.queue.length) return openBeat(room);
       s.step++; s.n++;
       openScene(room);
@@ -211,13 +223,13 @@ export function makeAuto({ log, addHesap, changeCan, enterScene, addBot, rollFor
     const v = { phase: s.phase, n: s.n, story: s.story ?? '0333', gm: { key: p.key, name: p.name, desc: p.desc } };
     if (s.phase === 'lobby') return { ...v, hi: p.hi };
     if (isNight(room)) return { ...v, ...night.view(room) };
-    Object.assign(v, { step: s.step + 1, steps: s.route.length, items: s.items.map((k) => ({ key: k, ...ITEMS[k] })), tired: s.tired });
-    if (s.phase === 'end') return { ...v, end: { key: s.end, ...ENDINGS[s.end] } };
+    Object.assign(v, { step: s.step + 1, steps: s.route.length, goal: s.phase === 'play' ? GOALS[s.scene] : undefined, past: s.past, items: s.items.map((k) => ({ key: k, ...ITEMS[k] })), tired: s.tired });
+    if (s.phase === 'end') return { ...v, end: { key: s.end, ...ENDINGS[s.end], later: s.later } };
     const { end, ...result } = s.result ?? {};
     v.result = s.result && result;
     if (s.at !== null && !s.result) {
       const b = live(room);
-      v.beat = { text: b.text, who: b.who, aside: s.aside, own: canImprovise(room) && s.at !== 'final', num: s.total - s.queue.length, total: s.total,
+      v.beat = { text: b.text, link: s.link, who: b.who, aside: s.aside, own: canImprovise(room) && s.at !== 'final', num: s.total - s.queue.length, total: s.total,
         opts: b.opts.map((o, i) => (Array.isArray(o) ? { stat: o[0], label: o[1] } : { stat: o.stat, label: o.label, bonus: o.perItem ? s.items.length - 2 : o.bonus, missing: o.need.filter((k) => !s.items.includes(k)).map((k) => ITEMS[k].name) }))
           .map((o, i) => ({ ...o, i, used: s.used.includes(i) })) };
     }

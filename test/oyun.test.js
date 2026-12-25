@@ -131,6 +131,38 @@ test('aynı karakter iki kişiye verilmez, bottan devralınır', async () => {
   assert.ok(!all[0].bot);
 });
 
+test('hikâye bağlı: devam olayı başlangıcından sonra gelir, önceki hamleyi hatırlar', async () => {
+  const { DEFTER, THREADS, ROUTE, RECALL } = await import('../baglar.js');
+  for (let g = 0; g < 300; g++) {
+    const { room, me } = forTests.openSolo('Tek'), s = () => room.auto;
+    const go = (a) => forTests.act(room, me, false, a), view = () => forTests.view(room, me.id).auto;
+    go({ move: 'character', type: 'falci' });
+    go({ move: 'bots', types: [[], ['zumrut'], ['sibel', 'gulseren']][g % 3] });
+    go({ move: 'start' });
+    const q = [...s().queue];
+    assert.equal(q.length, 8);
+    for (const [a, b] of THREADS) assert.equal(q.includes(b), q.includes(a) && q.indexOf(a) < q.indexOf(b) );
+    assert.deepEqual([q[0], q[3], q[6]].map((x, i) => DEFTER[i].includes(x)), [true, true, true]);
+    let first = true;
+    while (s().phase === 'play' && s().at !== 'final') {
+      const v = view();
+      if (v.result) { go({ move: 'next', n: v.n }); continue; }
+      assert.equal(!!v.beat.link, !first); assert.equal(!!v.past, !first); first = false;
+      const from = typeof s().at === 'number' && (THREADS.find((t) => t[1] === s().at) ?? (DEFTER.findIndex((x) => x.includes(s().at)) > 0));
+      assert.equal(!!v.beat.recall, !!from);
+      if (from) assert.ok(Object.values(RECALL).flat(2).includes(v.beat.recall));
+      go({ move: 'choose', n: v.n, i: g % 3, by: me.id });
+    }
+    forTests.rooms.delete(room.code);
+  }
+  const { room, me } = forTests.openSolo('Tek'), go = (a) => forTests.act(room, me, false, a);
+  go({ move: 'character', type: 'falci' }); go({ move: 'story', key: '0333' }); go({ move: 'start' });
+  assert.deepEqual(room.auto.route, ROUTE);
+  const v = forTests.view(room, me.id).auto;
+  assert.ok(v.goal && v.result.link);
+  forTests.rooms.delete(room.code);
+});
+
 test('kendi fikrin tek başına kapalı, ikinci oyuncu oturunca açık', () => {
   for (const key of ['adisyon', '0333']) {
     const { room, me } = forTests.openSolo('Tek');
@@ -275,7 +307,7 @@ test('İngilizce: hikâye metinlerinin hepsi çevrili, oyuncunun yazdığı oldu
   const missing = [], walk = (v) => {
     if (typeof v === 'string') { if (/\s/.test(v) && !(v in DICT)) missing.push(v); } else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
-  for (const f of ['story', 'adisyon', 'macera', 'public/types']) walk({ ...(await import(`../${f}.js`)) });
+  for (const f of ['story', 'adisyon', 'macera', 'baglar', 'public/types']) walk({ ...(await import(`../${f}.js`)) });
   assert.deepEqual(missing, []);
   const v = toEnglish({ log: [{ who: 'Can', text: 'Tertemiz.', raw: true }, { who: 'Can', text: 'Tertemiz.' }] });
   assert.deepEqual(v.log.map((l) => l.text), ['Tertemiz.', 'Clean.']);

@@ -2,6 +2,7 @@
 import { TYPES, STATS } from './public/types.js';
 import { NIGHT, NIGHT_CAST, NIGHT_ENDS, PADDING, BASICS, FX_NAMES } from './adisyon.js';
 import { OWN, LINES } from './macera.js';
+import { DEFTER, THREADS, AFTER, RECALL, RECALL_IDEA, LATER } from './baglar.js';
 
 const clamp = (n) => Math.max(0, Math.min(100, n));
 const tl = (n) => `${Math.round(n).toLocaleString('tr-TR')} TL`;
@@ -13,12 +14,16 @@ export const canImprovise = (room) => room.players.filter((p) => p.char && !p.bo
 export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuffle, persona, bots, has, say, react, uid }) {
   const total = (s) => s.bill.reduce((a, x) => a + x.tl, 0);
   const live = (s) => (s.at === 'final' ? NIGHT.final : typeof s.at === 'number' ? NIGHT.pool[s.at] : NIGHT[s.at]);
+  const fits = (room) => (i) => !NIGHT.pool[i].yok || !has(room, NIGHT.pool[i].yok);
+  // Bu olay hangi olayın devamı? Defter ipinde bir önceki halka, diğerlerinde ipin başı.
+  const before = (s, at) => { const i = DEFTER.findIndex((x) => x.includes(at)); return i > 0 ? DEFTER[i - 1].find((x) => s.iz?.[x]) : THREADS.find((t) => t[1] === at)?.[0]; };
   // İçtikçe cesaret artar, kafa bulanır; itibar lafın ağırlığını değiştirir.
   function mood(s, stat) {
     const wild = s.ay <= 30 ? 3 : s.ay <= 60 ? 2 : 0, fog = s.ay <= 30 ? -5 : s.ay <= 60 ? -2 : 0;
-    if (stat === 'yurek' || stat === 'bilek') return wild;
-    if (stat === 'kafa') return fog;
-    return (s.it >= 70 ? 2 : s.it <= 30 ? -2 : 0) + (s.ay <= 30 ? -2 : 0);
+    const edge = s.edge ?? 0; // önceki seçimin bu olaya etkisi
+    if (stat === 'yurek' || stat === 'bilek') return wild + edge;
+    if (stat === 'kafa') return fog + edge;
+    return edge + (s.it >= 70 ? 2 : s.it <= 30 ? -2 : 0) + (s.ay <= 30 ? -2 : 0);
   }
   const mod = (s, p, stat) => TYPES[p.char.type].stats[stat] * 2 + mood(s, stat);
   function add(s, name, amount, fake) { s.bill.push({ name, tl: amount, fake: !!fake }); }
@@ -28,13 +33,14 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
 
   function start(room) {
     const s = room.auto;
-    Object.assign(s, { phase: 'play', cep: START, ay: 100, it: 40, ef: 20, bill: [], turn: 0, tired: null, checked: -9, slept: 0, reis: false, result: null });
+    Object.assign(s, { phase: 'play', cep: START, ay: 100, it: 40, ef: 20, bill: [], turn: 0, tired: null, checked: -9, slept: 0, reis: false, result: null, iz: {}, last: null, past: null });
     enterScene(room, 'salon', { title: 'Adisyon', place: 'Şafak Pavyonu, gerçek bir gece' });
     room.casts.salon = NIGHT_CAST.filter((c) => !c.type || !has(room, c.type)).map((c) => ({ hidden: false, can: 5, foe: false, ...c, id: uid() }));
     add(s, 'Masa açılışı', 1800);
-    const free = NIGHT.pool.map((b, i) => ({ ...b, i })).filter((b) => !b.yok || !has(room, b.yok));
-    const draw = (z, n) => shuffle(free.filter((b) => b.z === z)).slice(0, n).map((b) => b.i);
-    s.queue = ['perde', ...draw(0, 2), ...draw(1, 3), ...draw(2, 2), 'final'];
+    // Üç ip birbirine örülür: defter, bir insan, bir insan daha. Hiçbir olay başlangıcı görülmeden sonuçlanmaz.
+    const [a, b, c] = DEFTER.map((x) => pick(x.filter(fits(room))));
+    const [x, y] = shuffle(THREADS.filter((t) => t.every(fits(room))));
+    s.queue = ['perde', a, x[0], y[0], b, x[1], y[1], c, 'final'];
     open(room, s.queue.shift());
   }
   const fill = (room, text, p) => text.replaceAll('{A}', p.char.name).replaceAll('{D}', () => TYPES[p.char.type].dert).replaceAll('{M}', () => pick(p.memories).text);
@@ -42,6 +48,10 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     const s = room.auto;
     s.at = at; s.used = []; s.n++; s.result = null; s.aside = null; s.turn++;
     if (at === 'reis') { s.reis = true; for (const c of room.casts.salon) c.hidden = false; }
+    s.link = s.last ? AFTER[s.last.at]?.[s.last.good ? 0 : 1] : null;
+    const from = s.iz?.[before(s, at)];
+    s.recall = from ? (RECALL[from.at][from.i] ?? RECALL_IDEA)[from.good ? 0 : 1] : null;
+    s.edge = from ? (from.good ? 2 : -2) : 0;
     const lead = pick(room.players.filter((p) => p.char && !p.bot));
     s.text = fill(room, live(s).text, lead);
     if (at !== 'final' && at !== 'perde') {
@@ -49,7 +59,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
       if (chance(0.35 + (100 - s.ay) / 200 + persona(room).harm / 2)) { pad(s); if (s.ay > 60 && chance(0.4)) s.aside = `Adisyona sessizce bir satır eklendi: ${s.bill.at(-1).name}.`; }
     }
     if (at === 'final') s.aside = `Şükrü boğazını temizleyip okuyor: ${s.bill.length} kalem, toplam ${tl(total(s))}. Cüzdanda ${tl(s.cep)} var.`;
-    log(room, { kind: 'story', text: s.text });
+    for (const text of [s.link, s.recall, s.text]) if (text) log(room, { kind: 'story', text });
   }
   function finish(room, key) {
     const s = room.auto;
@@ -59,6 +69,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     s.endText = NIGHT_ENDS[key].text;
     if (has(room, 'zumrut')) s.endText = s.endText.replace("Zümrüt'ün", "Perihan'ın");
     if (has(room, 'sibel')) s.endText = s.endText.replace('Sibel', 'Perihan');
+    s.later = Object.values(s.iz ?? {}).filter((x) => LATER[x.at]).map((x) => LATER[x.at][x.good ? 0 : 1]);
     log(room, { kind: 'scene', text: NIGHT_ENDS[key].title, sub: 'Gecenin sonu' });
     log(room, { kind: 'story', text: s.endText });
     const b = pick(bots(room));
@@ -129,8 +140,10 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
       if (tier === 'cost') { pad(s); if (s.ay > 30) fx.push(`Bir satır daha: ${s.bill.at(-1).name}`); }
       if (!good && chance(p.heal)) fx.push(...apply(s, { ef: -10 }, '').map((x) => `${p.name} kıyamadı: ${x}`));
     }
+    if (s.at !== 'final') { s.last = { at: s.at, good }; (s.iz ??= {})[s.at] = { at: s.at, i: a.i, good }; }
     const line = pick(p[good ? 'good' : 'bad']);
     s.result = { kind: 'roll', tier, text: fill(room, text, actor), fx, who: actor.char.name, type: actor.char.type, quip: line, retry, end };
+    s.past = { text: s.text, who: beat.who, by: actor.char.name, act: { text: name, raw: a.i === -1 }, tier, result: s.result.text };
     log(room, { kind: 'story', text: s.result.text });
     react(room, actor, good);
   }
@@ -161,7 +174,7 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     const s = room.auto, r = s.result;
     if (r.end) return finish(room, r.end);
     if (s.it <= 0) return finish(room, 'kovuldu');
-    if (r.retry) { s.result = null; s.aside = s.at === 'final' ? `Son durum: adisyon ${tl(total(s))}, cüzdanda ${tl(s.cep)}.` : null; s.n++; return; }
+    if (r.retry) { s.result = null; if (s.at === 'final') s.link = null; s.aside = s.at === 'final' ? `Son durum: adisyon ${tl(total(s))}, cüzdanda ${tl(s.cep)}.` : null; s.n++; return; }
     if (s.at !== 'final') { s.ay = clamp(s.ay - 5); s.ef = clamp(s.ef + 3); }
     if (s.ay <= 0) { if (s.slept++) return finish(room, 'sizdi'); for (let i = 0; i < 3; i++) pad(s); return open(room, 'sizma'); }
     if (s.ef >= 100) return open(room, 'cokus');
@@ -174,10 +187,10 @@ export function makeNight({ log, enterScene, need, clean, pick, chance, d, shuff
     const mins = s.at === 'final' ? 27 * 60 + 33 : Math.min(27 * 60 + 27, 23 * 60 + 10 + s.turn * 24);
     const v = { story: 'adisyon', tired: s.tired, step: TURNS - s.queue.length, steps: TURNS, saat: `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`,
       table: { cep: tl(Math.max(0, s.cep)), sum: seen(s, sum), ay: s.ay, it: s.it, ef: s.ef, bill: s.bill.map((x) => ({ name: x.name, tl: s.at === 'final' || s.ay > 30 ? tl(x.tl) : '???' })) } };
-    if (s.phase === 'end') return { ...v, end: { key: s.end, ...NIGHT_ENDS[s.end], text: s.endText, sum: s.sum } };
+    if (s.phase === 'end') return { ...v, end: { key: s.end, ...NIGHT_ENDS[s.end], text: s.endText, sum: s.sum, later: s.later } };
     if (s.result) { const { end, ...r } = s.result; return { ...v, result: r }; }
     const b = live(s);
-    return { ...v, beat: { text: s.text, who: b.who, aside: s.aside, own: canImprovise(room) && !b.forced && s.at !== 'final', forced: !!b.forced, check: !b.forced && s.at !== 'final' && s.turn - s.checked >= 3,
+    return { ...v, past: s.past, beat: { text: s.text, link: s.link, recall: s.recall, edge: s.edge, who: b.who, aside: s.aside, own: canImprovise(room) && !b.forced && s.at !== 'final', forced: !!b.forced, check: !b.forced && s.at !== 'final' && s.turn - s.checked >= 3,
       opts: b.opts.map((o, i) => { const [stat, label] = Array.isArray(o) ? o : [o.stat, o.label]; const m = Array.isArray(o) ? null : missing(s, o); return { i, stat, label, used: s.used.includes(i), missing: m ? [m] : [], bonus: stat ? mood(s, stat) - (o.id === 'kac' ? 3 : 0) : 0 }; }), moods: Object.fromEntries(Object.keys(STATS).map((k) => [k, mood(s, k)])) } };
   }
   return { start, choose, next, check, view };

@@ -11,6 +11,7 @@ export const HELP = {
     ['Göstergeler', [
       '**Ayıklık:** Her tur biraz düşer. 60\'tan sonra cesaretin artar ama kafan bulanır, adisyonu net okuyamazsın. Biterse sızarsın.',
       '**İtibar:** 70 ve üstünde lafın daha çok geçer. Sıfıra inerse kapı dışarı edilirsin.',
+      '**Geçmişten +2 / −2:** Daha önce ilgilendiğin biri geri gelirse, o zamanki sonuç bu olayın zarlarını etkiler.',
       '**Efkar:** Gece boyunca birikir. 100 olursa derdin masaya oturur.']],
     ['İpuçları', [
       '"Adisyonu kontrol et" tur harcamaz ve uydurma satırları sildirebilir. Üç turda bir bakabilirsin.',
