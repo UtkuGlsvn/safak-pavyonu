@@ -1,5 +1,8 @@
 # Şafak Pavyonu
 
+## Demo: https://safak-pavyonu.onrender.com/
+
+
 Ulus'ta, saatin hep 03:33 olduğu bir pavyonda geçen, online masaüstü RYO. Tek başına (rastgele otomatik GM ve en fazla 3 yoldaş botla) ya da oda koduyla en fazla 8 kişi oynanır. GM'i bir insan da yönetebilir.
 
 Otomatik GM'li masada iki hikâye var:
